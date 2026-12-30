@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/norma/llm"
 )
 
 // One completed round is one count, however many attempts it took. A failed round leaves

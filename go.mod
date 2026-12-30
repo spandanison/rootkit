@@ -1,9 +1,9 @@
-module github.com/Autumn-27/artex
+module github.com/spandanison/rootkit
 
 go 1.26.11
 
 require (
-	github.com/Autumn-27/norma v0.4.11
+	github.com/spandanison/norma v0.4.11
 	github.com/andybalholm/brotli v1.3.0
 	github.com/aws/aws-sdk-go-v2 v1.51.2
 	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.30
@@ -98,4 +98,4 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 )
 
-replace github.com/Autumn-27/norma => github.com/BaaRai/Norma v0.4.15
+replace github.com/spandanison/norma => github.com/spandanison/Norma v0.4.15

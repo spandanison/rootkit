@@ -22,7 +22,7 @@ import (
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"
 	"golang.org/x/net/publicsuffix"
 
-	"github.com/Autumn-27/artex/egress"
+	"github.com/spandanison/rootkit/egress"
 )
 
 // The login guard keeps the agents from locking an account the operator gave a
@@ -511,8 +511,8 @@ func (t *Traffic) holdLogin(f *mproxy.Flow) *mproxy.Response {
 		return nil
 	}
 	slog.Info("[traffic] login of a predefined account not sent", "task", flow.taskID, "site", a.site)
-	t.bashLoopGuardIfSet().addNote(flow.taskID, flow.bashCallToken, "login "+a.site+" "+a.name, "[ARTEX login guard] "+why)
-	return proxyRefusal("[ARTEX-PROXY: " + why + "]")
+	t.bashLoopGuardIfSet().addNote(flow.taskID, flow.bashCallToken, "login "+a.site+" "+a.name, "[RootKit login guard] "+why)
+	return proxyRefusal("[RootKit-PROXY: " + why + "]")
 }
 
 // loginAnswered passes the status of a proxied login on, 0 when it has none.

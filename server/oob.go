@@ -7,9 +7,9 @@ import (
 	"log"
 	"strconv"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/oob"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/oob"
+	actool "github.com/spandanison/norma/tool"
 )
 
 type oobLink struct {
@@ -18,8 +18,8 @@ type oobLink struct {
 }
 
 // initOOB starts the opt-in task-scoped OOB listener. It is a no-op unless
-// ARTEX_OOB_HTTP_ADDR and ARTEX_OOB_PUBLIC_BASE_URL are both configured (and
-// ARTEX_OOB_MODE is not off), so no port is opened by default. Configuration
+// ROOTKIT_OOB_HTTP_ADDR and ROOTKIT_OOB_PUBLIC_BASE_URL are both configured (and
+// ROOTKIT_OOB_MODE is not off), so no port is opened by default. Configuration
 // errors disable the feature without blocking the server.
 func (m *Manager) initOOB() {
 	if m == nil {

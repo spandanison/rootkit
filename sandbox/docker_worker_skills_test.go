@@ -23,7 +23,7 @@ func workerBinds(t *testing.T, mounts []mountPair) []string {
 // workerBindsForInspect is workerBinds with the runner's whole inspect body.
 func workerBindsForInspect(t *testing.T, inspect map[string]any) []string {
 	t.Helper()
-	return workerBindsIn(t, "/opt/artex", inspect)
+	return workerBindsIn(t, "/opt/rootkit", inspect)
 }
 
 // workerBindsIn is workerBindsForInspect for an install whose data/ and keys/
@@ -59,7 +59,7 @@ func workerBindsIn(t *testing.T, install string, inspect map[string]any) []strin
 		case r.Method == http.MethodDelete && strings.HasPrefix(r.URL.Path, "/containers/"):
 			w.WriteHeader(http.StatusNotFound)
 		case r.Method == http.MethodPost && r.URL.Path == "/containers/create":
-			if strings.HasPrefix(r.URL.Query().Get("name"), "artex-worker-") {
+			if strings.HasPrefix(r.URL.Query().Get("name"), "rootkit-worker-") {
 				var spec struct {
 					HostConfig struct {
 						Binds []string
@@ -102,25 +102,25 @@ func skillsBinds(binds []string) []string {
 // reach the worker, so the runner shares the panel's skill dir read-only.
 func TestWorkerMountsRunnerSkillsBindReadOnly(t *testing.T) {
 	got := skillsBinds(workerBinds(t, []mountPair{
-		{Type: "bind", Source: "/opt/artex/data/tasks", Destination: "/app/data/tasks"},
-		{Type: "bind", Source: "/opt/artex/skills", Destination: "/app/skills"},
+		{Type: "bind", Source: "/opt/rootkit/data/tasks", Destination: "/app/data/tasks"},
+		{Type: "bind", Source: "/opt/rootkit/skills", Destination: "/app/skills"},
 	}))
-	if want := []string{"/opt/artex/skills:/app/skills:ro"}; !slices.Equal(got, want) {
+	if want := []string{"/opt/rootkit/skills:/app/skills:ro"}; !slices.Equal(got, want) {
 		t.Fatalf("worker skills binds = %q, want %q", got, want)
 	}
 }
 
 func TestWorkerMountsRunnerSkillsVolumeReadOnly(t *testing.T) {
 	volume := []mountPair{
-		{Type: "volume", Name: "artex_skills", Source: "/var/lib/docker/volumes/artex_skills/_data", Destination: "/app/skills"},
+		{Type: "volume", Name: "rootkit_skills", Source: "/var/lib/docker/volumes/rootkit_skills/_data", Destination: "/app/skills"},
 	}
 	for name, hostConfig := range map[string]map[string]any{
-		"HostConfig.Mounts": {"Mounts": []map[string]any{{"Type": "volume", "Source": "artex_skills", "Target": "/app/skills", "ReadOnly": true}}},
-		"HostConfig.Binds":  {"Binds": []string{"artex_skills:/app/skills:ro"}},
+		"HostConfig.Mounts": {"Mounts": []map[string]any{{"Type": "volume", "Source": "rootkit_skills", "Target": "/app/skills", "ReadOnly": true}}},
+		"HostConfig.Binds":  {"Binds": []string{"rootkit_skills:/app/skills:ro"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			got := skillsBinds(workerBindsForInspect(t, map[string]any{"Mounts": volume, "HostConfig": hostConfig}))
-			if want := []string{"artex_skills:/app/skills:ro"}; !slices.Equal(got, want) {
+			if want := []string{"rootkit_skills:/app/skills:ro"}; !slices.Equal(got, want) {
 				t.Fatalf("worker skills binds = %q, want %q", got, want)
 			}
 		})
@@ -131,7 +131,7 @@ func TestWorkerMountsRunnerSkillsVolumeReadOnly(t *testing.T) {
 // no proof the whole volume is mounted, so the worker keeps the image's skills.
 func TestWorkerSkipsRunnerSkillsVolumeWithoutMountSpec(t *testing.T) {
 	got := skillsBinds(workerBinds(t, []mountPair{
-		{Type: "volume", Name: "artex_data", Source: "/var/lib/docker/volumes/artex_data/_data", Destination: "/app/skills"},
+		{Type: "volume", Name: "rootkit_data", Source: "/var/lib/docker/volumes/rootkit_data/_data", Destination: "/app/skills"},
 	}))
 	if len(got) != 0 {
 		t.Fatalf("worker skills binds = %q, want none without HostConfig.Mounts or HostConfig.Binds", got)
@@ -140,7 +140,7 @@ func TestWorkerSkipsRunnerSkillsVolumeWithoutMountSpec(t *testing.T) {
 
 func TestWorkerKeepsImageSkillsWithoutRunnerMount(t *testing.T) {
 	if got := skillsBinds(workerBinds(t, []mountPair{
-		{Type: "bind", Source: "/opt/artex/data/tasks", Destination: "/app/data/tasks"},
+		{Type: "bind", Source: "/opt/rootkit/data/tasks", Destination: "/app/data/tasks"},
 	})); len(got) != 0 {
 		t.Fatalf("worker skills binds = %q, want none (image copy)", got)
 	}
@@ -151,10 +151,10 @@ func TestWorkerKeepsImageSkillsWithoutRunnerMount(t *testing.T) {
 func TestWorkerSkipsRunnerSkillsVolumeSubpath(t *testing.T) {
 	got := skillsBinds(workerBindsForInspect(t, map[string]any{
 		"Mounts": []mountPair{
-			{Type: "volume", Name: "artex_data", Source: "/var/lib/docker/volumes/artex_data/_data", Destination: "/app/skills"},
+			{Type: "volume", Name: "rootkit_data", Source: "/var/lib/docker/volumes/rootkit_data/_data", Destination: "/app/skills"},
 		},
 		"HostConfig": map[string]any{"Mounts": []map[string]any{{
-			"Type": "volume", "Source": "artex_data", "Target": "/app/skills", "ReadOnly": true,
+			"Type": "volume", "Source": "rootkit_data", "Target": "/app/skills", "ReadOnly": true,
 			"VolumeOptions": map[string]any{"Subpath": "skills"},
 		}}},
 	}))
@@ -165,12 +165,12 @@ func TestWorkerSkipsRunnerSkillsVolumeSubpath(t *testing.T) {
 
 func TestWorkerSkipsRunnerSkillsInArtexDirs(t *testing.T) {
 	for _, src := range []string{
-		"/opt/artex",               // the install dir holds data/ and keys/
-		"/opt/artex/data",          // holds every task's workspace
-		"/opt/artex/data/tasks",    // the workspace root itself
-		"/opt/artex/data/tasks/t2", // another task's workspace
-		"/opt/artex/data/egress-audit",
-		"/opt/artex/keys",
+		"/opt/rootkit",               // the install dir holds data/ and keys/
+		"/opt/rootkit/data",          // holds every task's workspace
+		"/opt/rootkit/data/tasks",    // the workspace root itself
+		"/opt/rootkit/data/tasks/t2", // another task's workspace
+		"/opt/rootkit/data/egress-audit",
+		"/opt/rootkit/keys",
 		"/",
 	} {
 		t.Run(src, func(t *testing.T) {
@@ -178,14 +178,14 @@ func TestWorkerSkipsRunnerSkillsInArtexDirs(t *testing.T) {
 				{Type: "bind", Source: src, Destination: "/app/skills"},
 			}))
 			if len(got) != 0 {
-				t.Fatalf("worker skills binds = %q, want none for a source overlapping ARTEX's dirs", got)
+				t.Fatalf("worker skills binds = %q, want none for a source overlapping RootKit's dirs", got)
 			}
 		})
 	}
 }
 
 func TestWorkerSkipsRunnerSkillsBindInSystemDirs(t *testing.T) {
-	for _, src := range []string{"/etc", "/etc/artex/skills", "/root/.ssh/skills", "/run/skills", "/var/run/skills", "/proc/1/root", "/sys/kernel", "/dev/shm/skills", "/var/lib/docker/volumes/artex_data/_data", "/var"} {
+	for _, src := range []string{"/etc", "/etc/rootkit/skills", "/root/.ssh/skills", "/run/skills", "/var/run/skills", "/proc/1/root", "/sys/kernel", "/dev/shm/skills", "/var/lib/docker/volumes/rootkit_data/_data", "/var"} {
 		t.Run(src, func(t *testing.T) {
 			got := skillsBinds(workerBinds(t, []mountPair{
 				{Type: "bind", Source: src, Destination: "/app/skills"},
@@ -197,23 +197,23 @@ func TestWorkerSkipsRunnerSkillsBindInSystemDirs(t *testing.T) {
 	}
 }
 
-// Installs cloned at /root/ARTEX are common, so a skills bind under /root is
+// Installs cloned at /root/RootKit are common, so a skills bind under /root is
 // allowed unless it is /root, an ancestor of it, or under a hidden entry there.
 func TestWorkerMountsRunnerSkillsBindUnderRoot(t *testing.T) {
-	got := skillsBinds(workerBindsIn(t, "/root/ARTEX", map[string]any{"Mounts": []mountPair{
-		{Type: "bind", Source: "/root/ARTEX/skills", Destination: "/app/skills"},
+	got := skillsBinds(workerBindsIn(t, "/root/RootKit", map[string]any{"Mounts": []mountPair{
+		{Type: "bind", Source: "/root/RootKit/skills", Destination: "/app/skills"},
 	}}))
-	if want := []string{"/root/ARTEX/skills:/app/skills:ro"}; !slices.Equal(got, want) {
+	if want := []string{"/root/RootKit/skills:/app/skills:ro"}; !slices.Equal(got, want) {
 		t.Fatalf("worker skills binds = %q, want %q", got, want)
 	}
 }
 
 func TestWorkerSkipsRunnerSkillsBindInRootHome(t *testing.T) {
-	// /root/ARTEX is neither hidden nor an ancestor of /root: only the ARTEX-dir
+	// /root/RootKit is neither hidden nor an ancestor of /root: only the RootKit-dir
 	// check refuses it, because it holds data/ and keys/.
-	for _, src := range []string{"/root", "/", "/root/.ssh", "/root/.docker/x", "/root/.config/skills", "/root/ARTEX"} {
+	for _, src := range []string{"/root", "/", "/root/.ssh", "/root/.docker/x", "/root/.config/skills", "/root/RootKit"} {
 		t.Run(src, func(t *testing.T) {
-			got := skillsBinds(workerBindsIn(t, "/root/ARTEX", map[string]any{"Mounts": []mountPair{
+			got := skillsBinds(workerBindsIn(t, "/root/RootKit", map[string]any{"Mounts": []mountPair{
 				{Type: "bind", Source: src, Destination: "/app/skills"},
 			}}))
 			if len(got) != 0 {
@@ -227,8 +227,8 @@ func TestWorkerSkipsRunnerSkillsBindInRootHome(t *testing.T) {
 // a relative bind source would be read as a volume name.
 func TestWorkerSkipsRunnerSkillsWithoutAbsoluteSource(t *testing.T) {
 	for name, m := range map[string]mountPair{
-		"volume empty":    {Type: "volume", Name: "artex_skills"},
-		"volume relative": {Type: "volume", Name: "artex_skills", Source: "volumes/artex_skills/_data"},
+		"volume empty":    {Type: "volume", Name: "rootkit_skills"},
+		"volume relative": {Type: "volume", Name: "rootkit_skills", Source: "volumes/rootkit_skills/_data"},
 		"bind empty":      {Type: "bind"},
 		"bind relative":   {Type: "bind", Source: "skills"},
 	} {
@@ -236,7 +236,7 @@ func TestWorkerSkipsRunnerSkillsWithoutAbsoluteSource(t *testing.T) {
 			m.Destination = "/app/skills"
 			got := skillsBinds(workerBindsForInspect(t, map[string]any{
 				"Mounts":     []mountPair{m},
-				"HostConfig": map[string]any{"Binds": []string{"artex_skills:/app/skills:ro"}},
+				"HostConfig": map[string]any{"Binds": []string{"rootkit_skills:/app/skills:ro"}},
 			}))
 			if len(got) != 0 {
 				t.Fatalf("worker skills binds = %q, want none for source %q", got, m.Source)
@@ -289,13 +289,13 @@ func TestComposeRunnerSharesPanelSkills(t *testing.T) {
 	} {
 		t.Run(file, func(t *testing.T) {
 			services := load(file)
-			panelSrc, panelOpts, ok := skillsMount(services["artex"])
+			panelSrc, panelOpts, ok := skillsMount(services["rootkit"])
 			if !ok || panelOpts != want.panelOpts {
-				t.Fatalf("artex mounts %s with opts %q (found %v), want %q", WorkerSkillsDir, panelOpts, ok, want.panelOpts)
+				t.Fatalf("rootkit mounts %s with opts %q (found %v), want %q", WorkerSkillsDir, panelOpts, ok, want.panelOpts)
 			}
-			runnerSrc, runnerOpts, ok := skillsMount(services["artex-runner"])
+			runnerSrc, runnerOpts, ok := skillsMount(services["rootkit-runner"])
 			if !ok || runnerSrc != panelSrc || runnerOpts != want.runnerOpts {
-				t.Fatalf("artex-runner mounts %q (opts %q) at %s, want the artex source %q with opts %q", runnerSrc, runnerOpts, WorkerSkillsDir, panelSrc, want.runnerOpts)
+				t.Fatalf("rootkit-runner mounts %q (opts %q) at %s, want the rootkit source %q with opts %q", runnerSrc, runnerOpts, WorkerSkillsDir, panelSrc, want.runnerOpts)
 			}
 		})
 	}

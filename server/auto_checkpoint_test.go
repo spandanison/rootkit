@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/norma/llm"
 )
 
 // thenFailingProvider runs one command, then every model call fails with err.
@@ -81,7 +81,7 @@ func TestUnfinishedIntentLeavesAnAutomaticCheckpoint(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			if name == "sweep loop" {
-				t.Setenv("ARTEX_GATE_CONSTANT_STRICT", "1") // without it a sweep ends no run in Turbo mode
+				t.Setenv("ROOTKIT_GATE_CONSTANT_STRICT", "1") // without it a sweep ends no run in Turbo mode
 			}
 			f := newTargetScopeFixture(t)
 			task := f.newTask(t)

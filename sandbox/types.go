@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/Autumn-27/artex/landlock"
+	"github.com/spandanison/rootkit/landlock"
 )
 
 // Pinned environment variables, defaults, limits, and labels from CONTRACT.md.
@@ -15,24 +15,24 @@ const (
 	ModeRequired = "required"
 	ModeOff      = "off"
 
-	EnvSandboxMode   = "ARTEX_SANDBOX"
-	EnvRunnerURL     = "ARTEX_RUNNER_URL"
-	EnvRunnerToken   = "ARTEX_RUNNER_TOKEN"
-	EnvWorkerImage   = "ARTEX_WORKER_IMAGE"
-	EnvProxyImage    = "ARTEX_EGRESS_PROXY_IMAGE"
-	EnvWorkspaceRoot = "ARTEX_WORKSPACE_ROOT"
-	EnvAuditRoot     = "ARTEX_AUDIT_ROOT"
-	EnvKeysRoot      = "ARTEX_KEYS_ROOT"
-	EnvTaskNetPrefix = "ARTEX_TASK_NET_PREFIX"
-	EnvEgressNet     = "ARTEX_EGRESS_NET"
-	EnvRunnerBackend = "ARTEX_RUNNER_BACKEND"
+	EnvSandboxMode   = "ROOTKIT_SANDBOX"
+	EnvRunnerURL     = "ROOTKIT_RUNNER_URL"
+	EnvRunnerToken   = "ROOTKIT_RUNNER_TOKEN"
+	EnvWorkerImage   = "ROOTKIT_WORKER_IMAGE"
+	EnvProxyImage    = "ROOTKIT_EGRESS_PROXY_IMAGE"
+	EnvWorkspaceRoot = "ROOTKIT_WORKSPACE_ROOT"
+	EnvAuditRoot     = "ROOTKIT_AUDIT_ROOT"
+	EnvKeysRoot      = "ROOTKIT_KEYS_ROOT"
+	EnvTaskNetPrefix = "ROOTKIT_TASK_NET_PREFIX"
+	EnvEgressNet     = "ROOTKIT_EGRESS_NET"
+	EnvRunnerBackend = "ROOTKIT_RUNNER_BACKEND"
 	// EnvLandlockMode selects the worker filesystem policy: "enforce" (default,
 	// degrades with a warning where the kernel or runtime cannot enforce it),
 	// "required" (fails such an exec closed) or "off". See docs/SANDBOX.md.
-	EnvLandlockMode = "ARTEX_LANDLOCK"
+	EnvLandlockMode = "ROOTKIT_LANDLOCK"
 
 	// Docker worker memory limits, in MiB.
-	EnvWorkerMemoryMiB     = "ARTEX_WORKER_MEMORY_MIB"
+	EnvWorkerMemoryMiB     = "ROOTKIT_WORKER_MEMORY_MIB"
 	DefaultWorkerMemoryMiB = 2048
 	MinWorkerMemoryMiB     = 512
 	MaxWorkerMemoryMiB     = 32768
@@ -40,14 +40,14 @@ const (
 	BackendDocker     = "docker"
 	BackendKubernetes = "kubernetes"
 
-	DefaultRunnerURL     = "http://artex-runner:8789"
+	DefaultRunnerURL     = "http://rootkit-runner:8789"
 	DefaultRunnerAddr    = ":8789"
-	DefaultWorkerImage   = "artex-worker:local"
-	DefaultProxyImage    = "artex-egress-proxy:local"
+	DefaultWorkerImage   = "rootkit-worker:local"
+	DefaultProxyImage    = "rootkit-egress-proxy:local"
 	DefaultWorkspaceRoot = "/app/data/tasks"
 	DefaultAuditRoot     = "/app/data/egress-audit"
 	DefaultKeysRoot      = "/app/keys"
-	DefaultTaskNetPrefix = "artex-task-"
+	DefaultTaskNetPrefix = "rootkit-task-"
 	DefaultEgressNet     = "egress-net"
 
 	DefaultProxyPort = 3128
@@ -60,29 +60,29 @@ const (
 	// panel and the chained task proxies: the panel is not on the egress
 	// network, where every task proxy and any container an operator attaches
 	// could reach its ports.
-	EnvCaptureUpstream = "ARTEX_CAPTURE_UPSTREAM"
-	EnvCaptureNet      = "ARTEX_CAPTURE_NET"
+	EnvCaptureUpstream = "ROOTKIT_CAPTURE_UPSTREAM"
+	EnvCaptureNet      = "ROOTKIT_CAPTURE_NET"
 	DefaultCaptureNet  = "capture-net"
 	// EnvCaptureToken carries the recording proxy's capture token to a
 	// chained egress proxy (ExecCapture.Token).
-	EnvCaptureToken = "ARTEX_CAPTURE_TOKEN"
+	EnvCaptureToken = "ROOTKIT_CAPTURE_TOKEN"
 	// DefaultCaptureDirectPort is the egress proxy's direct leg: the recording
 	// proxy sends a chained connection back here, and it is checked, pinned
 	// and dialled like any other connection of the proxy.
 	DefaultCaptureDirectPort = 3129
 	// CaptureMarkerUser is the Proxy-Authorization user the egress proxy sends
 	// to the recording proxy; the password is "<direct leg port>:<token>[:<task id>[:<call token>]]".
-	CaptureMarkerUser = "artex-capture"
+	CaptureMarkerUser = "rootkit-capture"
 	// HostOverrideUser is the Proxy-Authorization user the recording proxy sends
 	// to the direct leg with a plain-HTTP request whose Host is not the host of
 	// its URL (traffic.HostOverrideUser). The password is that Host.
-	HostOverrideUser = "artex-host"
+	HostOverrideUser = "rootkit-host"
 	// CallTokenUser is the Proxy-Authorization user injected into per-exec
 	// worker HTTP(S)_PROXY URLs so the egress proxy can forward a per-Bash-call
 	// attribution token to the recording proxy.
-	CallTokenUser = "artex-call"
+	CallTokenUser = "rootkit-call"
 	// WorkerCaptureDir holds the recording proxy CA in the worker (read-only).
-	WorkerCaptureDir = "/etc/artex-capture"
+	WorkerCaptureDir = "/etc/rootkit-capture"
 	// MaxCaptureCAPEMBytes bounds ExecCapture.CACertPEM.
 	MaxCaptureCAPEMBytes = 16 << 10
 	// MaxCaptureTokenBytes bounds ExecCapture.Token.
@@ -99,22 +99,22 @@ const (
 	// MaxDenyKindBytes bounds a rule kind. A kind is one of the fixed names the
 	// policy understands, so anything long is malformed input.
 	MaxDenyKindBytes = 32
-	// MaxDenyEnvBytes bounds the whole ARTEX_DENY_RULES environment entry,
+	// MaxDenyEnvBytes bounds the whole ROOTKIT_DENY_RULES environment entry,
 	// including the variable name. Linux rejects an entry above MAX_ARG_STRLEN
 	// (128 KiB) with E2BIG, which would keep the proxy from starting.
 	MaxDenyEnvBytes = 120 << 10
 
-	LabelTask      = "artex.task"
-	LabelComponent = "artex.component"
-	LabelManagedBy = "artex.managed_by"
+	LabelTask      = "rootkit.task"
+	LabelComponent = "rootkit.component"
+	LabelManagedBy = "rootkit.managed_by"
 	// LabelLandlock records the filesystem policy mode a worker was created
 	// with, so a runner started with a different mode replaces the worker (and
 	// the interactive sessions it holds) instead of reusing a weaker one.
-	LabelLandlock = "artex.landlock"
+	LabelLandlock = "rootkit.landlock"
 
 	ComponentWorker = "worker"
 	ComponentProxy  = "egress-proxy"
-	ManagedByRunner = "artex-runner"
+	ManagedByRunner = "rootkit-runner"
 
 	WorkerUID = 10001
 	WorkerGID = 10001
@@ -124,7 +124,7 @@ const (
 	WorkerSkillsDir = "/app/skills"
 
 	// WorkerPycachePrefix is prebuilt by Dockerfile.worker on the read-only rootfs.
-	WorkerPycachePrefix = "/usr/local/lib/artex-pycache"
+	WorkerPycachePrefix = "/usr/local/lib/rootkit-pycache"
 
 	// WorkerExtraBindRoot is the dedicated, root-owned, read-only container
 	// prefix under which operator-configured extra bind mounts may land. Keeping
@@ -136,7 +136,7 @@ const (
 
 // ProxyName is the Docker container name of a task's egress proxy. The worker
 // reaches it by that name through HTTP_PROXY and ALL_PROXY.
-func ProxyName(taskID string) string { return "artex-egress-" + taskID }
+func ProxyName(taskID string) string { return "rootkit-egress-" + taskID }
 
 // Typed client / runner errors.
 var (
@@ -172,7 +172,7 @@ var (
 )
 
 // PathGrant is one operator-approved extra directory for a task's worker
-// filesystem policy. The runner forwards it to artex-exec-wrap, which merges it
+// filesystem policy. The runner forwards it to rootkit-exec-wrap, which merges it
 // into landlock.WorkerPolicy(); it can only add the rights it names.
 type PathGrant struct {
 	Path   string `json:"path"`
@@ -334,7 +334,7 @@ type PanelConfig struct {
 	RunnerToken string
 }
 
-// ModeFromEnv reads ARTEX_SANDBOX. Unset/empty defaults to "required".
+// ModeFromEnv reads ROOTKIT_SANDBOX. Unset/empty defaults to "required".
 func ModeFromEnv() (string, error) {
 	raw := strings.ToLower(strings.TrimSpace(os.Getenv(EnvSandboxMode)))
 	switch raw {
@@ -358,7 +358,7 @@ func CheckRunnerToken(token string) error {
 	return nil
 }
 
-// PanelConfigFromEnv parses panel sandbox env vars (ARTEX_SANDBOX, ARTEX_RUNNER_URL, ARTEX_RUNNER_TOKEN).
+// PanelConfigFromEnv parses panel sandbox env vars (ROOTKIT_SANDBOX, ROOTKIT_RUNNER_URL, ROOTKIT_RUNNER_TOKEN).
 func PanelConfigFromEnv() (PanelConfig, error) {
 	mode, err := ModeFromEnv()
 	if err != nil {

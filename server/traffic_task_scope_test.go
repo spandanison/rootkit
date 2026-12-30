@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
 )
 
 // With capture and automatic binding on by default, a worker's traffic tools

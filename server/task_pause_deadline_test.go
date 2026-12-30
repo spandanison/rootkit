@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
 )
 
 func TestTaskPauseReportsLocalCleanupFailure(t *testing.T) {
@@ -378,7 +378,7 @@ func TestDeadlineCoordinatorRearmedAfterDoneRevival(t *testing.T) {
 // startAdmittedTask, so admission itself must re-arm deadline coordination:
 // the queue barrier does not freeze the budget, and a deadline that expires
 // before dequeue must still trigger settlement. Needs PostgreSQL
-// (ARTEX_PG_DSN); skipped without it.
+// (ROOTKIT_PG_DSN); skipped without it.
 func TestQueuedDoneRevivalSettlesAtDeadlineBeforeDequeue(t *testing.T) {
 	g := newGateServer(t)
 	defer restoreConcurrencySetting(t, g.m)()

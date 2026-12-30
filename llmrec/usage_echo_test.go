@@ -5,8 +5,8 @@ import (
 	"iter"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/norma/llm"
 	"github.com/google/uuid"
 )
 

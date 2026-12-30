@@ -12,8 +12,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/intercept"
 )
 
 // factSubtypeAutoCheckpoint tags the checkpoint the platform writes for an intent

@@ -202,7 +202,7 @@ func emailCfg(t *testing.T, f *fakeSMTP, extra map[string]any) map[string]any {
 	cfg := map[string]any{
 		"host": host,
 		"port": float64(port),
-		"from": "artex@example.com",
+		"from": "rootkit@example.com",
 		"to":   []any{"a@example.com", "b@example.com"},
 	}
 	maps.Copy(cfg, extra)
@@ -238,7 +238,7 @@ func TestEmailSendCancellation(t *testing.T) {
 				}
 			}
 			go f.serve()
-			cfg := emailCfg(t, f, map[string]any{"tls": tc.implicitTLS, "username": "artex", "password": "pw"})
+			cfg := emailCfg(t, f, map[string]any{"tls": tc.implicitTLS, "username": "rootkit", "password": "pw"})
 			var ctx context.Context
 			var cancel context.CancelFunc
 			if tc.wantErr == context.DeadlineExceeded {
@@ -440,7 +440,7 @@ func TestEmailSendAuthInterruptAndTimeoutRetryable(t *testing.T) {
 			defer ln.Close()
 			f := &fakeSMTP{ln: ln, advertiseAuth: true, authRawReply: tc.reply}
 			go f.serve()
-			cfg := emailCfg(t, f, map[string]any{"username": "artex", "password": "pw"})
+			cfg := emailCfg(t, f, map[string]any{"username": "rootkit", "password": "pw"})
 			kept, err := (emailChannel{}).Send(t.Context(), cfg, singleMsg())
 			if !f.sawCommand("AUTH PLAIN") || kept != 0 || err == nil || IsPermanent(err) != tc.permanent {
 				t.Fatalf("want permanent=%v, got kept=%d err=%v (permanent=%v)", tc.permanent, kept, err, IsPermanent(err))
@@ -470,7 +470,7 @@ func TestEmailSendAuthInterruptAndTimeoutRetryable(t *testing.T) {
 				mailReply:     "250 OK",
 				rcptReply:     "250 OK",
 			}
-			cfg := emailCfg(t, f, map[string]any{"username": "artex", "password": "pw"})
+			cfg := emailCfg(t, f, map[string]any{"username": "rootkit", "password": "pw"})
 			// Leave time for the handshake, then hold the AUTH reply until
 			// Send returns. An earlier timeout must not satisfy this test.
 			const timeout = 2 * time.Second
@@ -510,7 +510,7 @@ func TestEmailSendAuthInterruptAndTimeoutRetryable(t *testing.T) {
 		f := newFakeSMTP(t)
 		f.advertiseAuth = true
 		f.authReply = "<close>"
-		cfg := emailCfg(t, f, map[string]any{"username": "artex", "password": "pw"})
+		cfg := emailCfg(t, f, map[string]any{"username": "rootkit", "password": "pw"})
 		kept, sendErr := (emailChannel{}).Send(context.Background(), cfg, singleMsg())
 		if kept != 0 || sendErr == nil || IsPermanent(sendErr) {
 			t.Fatalf("interrupted AUTH must be retryable, got kept=%d err=%v (permanent=%v)", kept, sendErr, IsPermanent(sendErr))
@@ -521,7 +521,7 @@ func TestEmailSendAuthInterruptAndTimeoutRetryable(t *testing.T) {
 		f := newFakeSMTP(t)
 		f.advertiseAuth = true
 		f.authReply = "454 4.7.0 Temporary authentication failure"
-		cfg := emailCfg(t, f, map[string]any{"username": "artex", "password": "pw"})
+		cfg := emailCfg(t, f, map[string]any{"username": "rootkit", "password": "pw"})
 		kept, sendErr := (emailChannel{}).Send(context.Background(), cfg, singleMsg())
 		if kept != 0 || sendErr == nil || IsPermanent(sendErr) {
 			t.Fatalf("454 AUTH failure must be retryable, got kept=%d err=%v (permanent=%v)", kept, sendErr, IsPermanent(sendErr))
@@ -532,7 +532,7 @@ func TestEmailSendAuthInterruptAndTimeoutRetryable(t *testing.T) {
 		f := newFakeSMTP(t)
 		f.advertiseAuth = true
 		f.authReply = "535 5.7.8 Authentication credentials invalid"
-		cfg := emailCfg(t, f, map[string]any{"username": "artex", "password": "pw"})
+		cfg := emailCfg(t, f, map[string]any{"username": "rootkit", "password": "pw"})
 		kept, sendErr := (emailChannel{}).Send(context.Background(), cfg, singleMsg())
 		if kept != 0 || sendErr == nil || !IsPermanent(sendErr) {
 			t.Fatalf("535 AUTH failure must remain permanent, got kept=%d err=%v (permanent=%v)", kept, sendErr, IsPermanent(sendErr))
@@ -543,13 +543,13 @@ func TestEmailSendAuthInterruptAndTimeoutRetryable(t *testing.T) {
 func TestEmailSendDeliversFullMessage(t *testing.T) {
 	f := newFakeSMTP(t)
 	f.advertiseAuth = true
-	cfg := emailCfg(t, f, map[string]any{"username": "artex", "password": "pw"})
+	cfg := emailCfg(t, f, map[string]any{"username": "rootkit", "password": "pw"})
 
 	if _, err := (emailChannel{}).Send(context.Background(), cfg, singleMsg()); err != nil {
 		t.Fatalf("delivery failed: %v", err)
 	}
 	// The envelope stages must all happen: sender, both recipients, DATA.
-	for _, want := range []string{"MAIL FROM:<artex@example.com>", "RCPT TO:<a@example.com>", "RCPT TO:<b@example.com>", "DATA", "AUTH", "QUIT"} {
+	for _, want := range []string{"MAIL FROM:<rootkit@example.com>", "RCPT TO:<a@example.com>", "RCPT TO:<b@example.com>", "DATA", "AUTH", "QUIT"} {
 		if !f.sawCommand(want) {
 			t.Errorf("SMTP session missing %q, actual commands: %v", want, f.commands)
 		}
@@ -577,12 +577,12 @@ func TestEmailSendDeliversFullMessage(t *testing.T) {
 func TestEmailSendWithLoginAuthOnly(t *testing.T) {
 	f := newFakeSMTP(t)
 	f.loginOnly = true
-	cfg := emailCfg(t, f, map[string]any{"username": "artex", "password": "pw"})
+	cfg := emailCfg(t, f, map[string]any{"username": "rootkit", "password": "pw"})
 	if _, err := (emailChannel{}).Send(context.Background(), cfg, singleMsg()); err != nil {
 		t.Fatalf("send: %v", err)
 	}
 	for _, want := range []string{
-		"Username:" + base64.StdEncoding.EncodeToString([]byte("artex")),
+		"Username:" + base64.StdEncoding.EncodeToString([]byte("rootkit")),
 		"Password:" + base64.StdEncoding.EncodeToString([]byte("pw")),
 		"DATA",
 	} {
@@ -613,7 +613,7 @@ func TestEmailLoginAuthRefusesUnsafeServer(t *testing.T) {
 		{"TLS", smtp.ServerInfo{Name: host, TLS: true}, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			mechanism, _, err := emailAuth(client, "artex", "pw", host).Start(&tc.server)
+			mechanism, _, err := emailAuth(client, "rootkit", "pw", host).Start(&tc.server)
 			if tc.want != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.want) {
 					t.Fatalf("got error %v, want %q", err, tc.want)
@@ -633,7 +633,7 @@ func TestEmailLoginAuthRefusesUnsafeServer(t *testing.T) {
 func TestEmailMessageHasDateAndMessageID(t *testing.T) {
 	ids := map[string]bool{}
 	for range 2 {
-		raw, err := buildEmailMessage("artex@example.com", []string{"a@example.com"}, singleMsg())
+		raw, err := buildEmailMessage("rootkit@example.com", []string{"a@example.com"}, singleMsg())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -721,7 +721,7 @@ func TestEmailSendRefusesPlaintextCredentials(t *testing.T) {
 		"port":     float64(port),
 		"from":     "a@example.com",
 		"to":       []any{"b@example.com"},
-		"username": "artex",
+		"username": "rootkit",
 		"password": "pw",
 	}
 	_, err := (emailChannel{}).Send(context.Background(), cfg, singleMsg())

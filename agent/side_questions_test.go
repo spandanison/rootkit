@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sidequestion"
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/transcript"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/sidequestion"
+	"github.com/spandanison/norma/llm"
+	"github.com/spandanison/norma/transcript"
 )
 
 type sideAgentProvider struct {

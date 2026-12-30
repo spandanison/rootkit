@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/sandbox"
 )
 
 // coverageFrontierOpen reports whether a coverage-mode task still has uncovered

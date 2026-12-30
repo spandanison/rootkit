@@ -7,7 +7,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/Autumn-27/norma/skill"
+	"github.com/spandanison/norma/skill"
 )
 
 var errPathEscape = errors.New("invalid path")
@@ -295,7 +295,7 @@ func loadSkillsConfined(dir string) (*skill.Registry, error) {
 	if len(safe) == 0 {
 		return skill.NewRegistry(), nil
 	}
-	tmp, err := os.MkdirTemp("", "artex-skills-*")
+	tmp, err := os.MkdirTemp("", "rootkit-skills-*")
 	if err != nil {
 		return nil, err
 	}

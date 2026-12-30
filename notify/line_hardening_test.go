@@ -301,7 +301,7 @@ func TestLineRefusesHTTPSToHTTPRedirect(t *testing.T) {
 				t.Errorf("error should name the refused redirect, got %v", err)
 			}
 			if hits.Load() != 0 || sawAuth.Load() {
-				t.Fatalf("plain-HTTP target was reached (hits=%d, auth=%v): the token left over cleartext", hits.Load(), sawAuth.Load())
+				t.Fatalf("plain-HTTP target was reached (hits=%d, auth=%v): the token left over clerootkitt", hits.Load(), sawAuth.Load())
 			}
 			assertNoSecret(t, err.Error(), leakProbeToken)
 		})
@@ -458,7 +458,7 @@ const detailPrefix = "\n\nView details: "
 // is tailUnits UTF-16 units.
 func longDetailMsg(tailUnits int) Message {
 	m := singleMsg()
-	base := "https://artex.local/x?"
+	base := "https://rootkit.local/x?"
 	m.Items[0].DetailURL = base + strings.Repeat("a", tailUnits-utf16Size(detailPrefix)-utf16Size(base))
 	return m
 }
@@ -503,7 +503,7 @@ func TestLineDetailLinkBoundary(t *testing.T) {
 	if !strings.HasPrefix(text, title) {
 		t.Errorf("title cut at the boundary: %q", text[:min(len(text), 80)])
 	}
-	if !strings.Contains(text, "View details: https://artex.local/x?") {
+	if !strings.Contains(text, "View details: https://rootkit.local/x?") {
 		t.Error("a link that fits exactly beside the title should be kept")
 	}
 
@@ -522,7 +522,7 @@ func TestLineDetailLinkBoundary(t *testing.T) {
 func TestLineDetailLinkAllLengths(t *testing.T) {
 	m := singleMsg()
 	title := markdownTitle(m)
-	minTail := utf16Size(detailPrefix) + utf16Size("https://artex.local/x?")
+	minTail := utf16Size(detailPrefix) + utf16Size("https://rootkit.local/x?")
 	for units := minTail; units <= lineTextLimit+100; units++ {
 		m := longDetailMsg(units)
 		link := detailPrefix + m.Items[0].DetailURL
@@ -549,7 +549,7 @@ func TestLineLongEmojiLinkKeepsTitle(t *testing.T) {
 	m := singleMsg()
 	// 36 units of prefix + 2,417 emoji = a 4,870-unit tail (2,453 runes). A
 	// rune count would think 2,447 units remain for the body; there are 30.
-	m.Items[0].DetailURL = "https://artex.local/" + strings.Repeat("🍎", 2417)
+	m.Items[0].DetailURL = "https://rootkit.local/" + strings.Repeat("🍎", 2417)
 	if got := utf16Size(detailPrefix + m.Items[0].DetailURL); got != 4870 {
 		t.Fatalf("test setup: tail is %d units, want 4870", got)
 	}
@@ -592,7 +592,7 @@ func TestLineLongHomeURLKeepsDigestTitleAndFirstEntry(t *testing.T) {
 		m := batchMsg(n)
 		// The review's 4,883 units, for the whole footer.
 		footerPrefix := "\n\nView all on the platform: "
-		m.HomeURL = "https://artex.local/f?" + strings.Repeat("a", 4883-utf16Size(footerPrefix)-utf16Size("https://artex.local/f?"))
+		m.HomeURL = "https://rootkit.local/f?" + strings.Repeat("a", 4883-utf16Size(footerPrefix)-utf16Size("https://rootkit.local/f?"))
 		if got := utf16Size(footerPrefix + m.HomeURL); got != 4883 {
 			t.Fatalf("test setup: footer is %d units, want 4883", got)
 		}

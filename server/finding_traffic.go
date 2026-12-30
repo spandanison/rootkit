@@ -17,13 +17,13 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
-	"github.com/Autumn-27/artex/oob"
-	"github.com/Autumn-27/artex/server/perm"
-	"github.com/Autumn-27/artex/traffic"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/evidence"
+	"github.com/spandanison/rootkit/oob"
+	"github.com/spandanison/rootkit/server/perm"
+	"github.com/spandanison/rootkit/traffic"
+	actool "github.com/spandanison/norma/tool"
 )
 
 func (s *Server) evidenceStore() *evidence.Store {

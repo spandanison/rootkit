@@ -12,9 +12,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/internal/testnet"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/internal/testnet"
+	"github.com/spandanison/rootkit/traffic"
 )
 
 // The engine gives its agents what the recording proxy saw: a sweep of an intent
@@ -76,7 +76,7 @@ func TestEngineReconWiring(t *testing.T) {
 	if text := sweep(); text != "" {
 		t.Fatalf("an intent that starts keeps its old run: %q", text)
 	}
-	if text := sweep(); !strings.Contains(text, "[ARTEX not-found storm] 60 answers") {
+	if text := sweep(); !strings.Contains(text, "[RootKit not-found storm] 60 answers") {
 		t.Fatalf("100 answers of one intent add %q", text)
 	}
 	f.start(41)

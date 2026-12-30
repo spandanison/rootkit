@@ -3,8 +3,8 @@ package agent
 import (
 	"context"
 
-	"github.com/Autumn-27/artex/db"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/db"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // ctfUnboundFindingNote replaces the note that announces the reporter agent.

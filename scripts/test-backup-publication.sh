@@ -81,10 +81,10 @@ fi
 exec "$REAL_MV" "$@"
 STUB
 chmod +x bin/*
-db="$OUT/artex-db-20260102T030405Z.sql.gz"
-data="$OUT/artex-data-20260102T030405Z.tar.gz"
-old="$OUT/artex-db-20250101T000000Z.sql.gz"
-old_data="$OUT/artex-data-20250101T000000Z.tar.gz"
+db="$OUT/rootkit-db-20260102T030405Z.sql.gz"
+data="$OUT/rootkit-data-20260102T030405Z.tar.gz"
+old="$OUT/rootkit-db-20250101T000000Z.sql.gz"
+old_data="$OUT/rootkit-data-20250101T000000Z.tar.gz"
 echo previous | gzip > "$old"
 "$REAL_TAR" -czf "$old_data" data
 touch -t 202501010000 "$old" "$old_data"
@@ -126,7 +126,7 @@ expect_failure
 rm "$data"
 
 # An orphan left by an interrupted run must not displace a complete pair.
-orphan="$OUT/artex-data-20260102T030407Z.tar.gz"
+orphan="$OUT/rootkit-data-20260102T030407Z.tar.gz"
 echo orphan > "$orphan"
 touch -t 209901010000 "$orphan"
 SCENARIO=overlap backup --with-data
@@ -150,5 +150,5 @@ echo orphan > "$orphan"
 touch -t 202501010000 "$orphan"
 STAMP=20260102T030409Z backup --with-data --keep 2
 [ -f "$data" ] && [ ! -e "$orphan" ] || fail "incorrect unpaired archive retention"
-[ -f "$OUT/artex-data-20260102T030409Z.tar.gz" ] || fail "missing paired archive"
+[ -f "$OUT/rootkit-data-20260102T030409Z.tar.gz" ] || fail "missing paired archive"
 echo "ok: backup publication and rotation"

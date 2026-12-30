@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/jepa"
+	"github.com/spandanison/rootkit/jepa"
 )
 
 // The calibrated hold applies to WebFetch only. RawHTTP and RaceHTTP are never

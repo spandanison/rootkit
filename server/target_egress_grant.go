@@ -8,7 +8,7 @@ import (
 	"net/netip"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/spandanison/rootkit/db"
 )
 
 // egressGrantErrorLabel is what the decide response shows when the operator

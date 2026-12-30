@@ -17,12 +17,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sandbox"
-	"github.com/Autumn-27/artex/traffic"
-	"github.com/Autumn-27/artex/wire"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/sandbox"
+	"github.com/spandanison/rootkit/traffic"
+	"github.com/spandanison/rootkit/wire"
+	"github.com/spandanison/norma/llm"
 )
 
 const (
@@ -478,7 +478,7 @@ func TestCleanRoomReplayWaitsForAPlaceOnlyUntilTheStop(t *testing.T) {
 
 func TestCleanRoomReplayIsOffWithTheSwitch(t *testing.T) {
 	fx := newReplayFixture(t)
-	t.Setenv("ARTEX_CLEAN_ROOM_RETEST", "")
+	t.Setenv("ROOTKIT_CLEAN_ROOM_RETEST", "")
 	if msg, isErr := updateReport(t, fx.s, fx.f.NodeID, replayQuotes); isErr || !strings.Contains(msg, "verification: verified (POE L3)") {
 		t.Fatalf("report: %q", msg)
 	}

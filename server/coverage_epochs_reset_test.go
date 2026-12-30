@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
+	"github.com/spandanison/rootkit/agent"
 )
 
 func TestResetSettledRunClearsCachedPlannerFrontierGate(t *testing.T) {

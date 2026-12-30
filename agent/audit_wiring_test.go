@@ -14,9 +14,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sourceintel"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/sourceintel"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // memoryNodes answers the node queries of an exploration from a list, and every

@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/spandanison/rootkit/db"
 )
 
 // What the agents side knows about the place of an intent and about the worth of a host

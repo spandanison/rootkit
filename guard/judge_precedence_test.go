@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/intercept"
 )
 
 // Intercept rules run before the judge: a call a rule covers never reaches the

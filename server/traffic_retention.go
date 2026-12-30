@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/spandanison/rootkit/db"
 )
 
 // Traffic retention deletes recorded exchanges older than the configured

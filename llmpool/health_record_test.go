@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/norma/llm"
 )
 
 // RecordCall is the policy a provider call applies when no Pool wraps it. A

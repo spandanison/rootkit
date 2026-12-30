@@ -85,19 +85,19 @@ type pgxConnIdentity struct {
 // parses to the same connection identity.
 func TestWithConnectTimeout(t *testing.T) {
 	clearPGXEnv(t)
-	const dsn = "postgres://artex:pw@db.example:5432/artex?sslmode=disable"
+	const dsn = "postgres://rootkit:pw@db.example:5432/rootkit?sslmode=disable"
 	got := withConnectTimeout(dsn, 30*time.Second)
 	if want := dsn + "&connect_timeout=30"; got != want {
 		t.Fatalf("withConnectTimeout = %q, want %q", got, want)
 	}
-	base := pgxConnIdentity{Host: "db.example", Port: 5432, Database: "artex", User: "artex", Password: "pw"}
+	base := pgxConnIdentity{Host: "db.example", Port: 5432, Database: "rootkit", User: "rootkit", Password: "pw"}
 	assertPGXIdentity(t, got, base)
 	if cfg, _ := pgx.ParseConfig(got); cfg.ConnectTimeout != 30*time.Second {
 		t.Fatalf("connect_timeout = %v, want 30s", cfg.ConnectTimeout)
 	}
 
 	// No query at all: the parameter introduces the '?'.
-	const bare = "postgres://artex:pw@db.example:5432/artex"
+	const bare = "postgres://rootkit:pw@db.example:5432/rootkit"
 	if got, want := withConnectTimeout(bare, time.Minute), bare+"?connect_timeout=60"; got != want {
 		t.Fatalf("withConnectTimeout(%q) = %q, want %q", bare, got, want)
 	}
@@ -108,9 +108,9 @@ func TestWithConnectTimeout(t *testing.T) {
 		dsn  string
 		want pgxConnIdentity
 	}{
-		{"postgres://artex:pw@db.example:5432/artex?password=p%20w&sslmode=disable&ssl=true", pgxConnIdentity{Host: "db.example", Port: 5432, Database: "artex", User: "artex", Password: "p w"}},
-		{"postgres://artex:pw@db.example:5432/artex?password=a;b&sslmode=disable", pgxConnIdentity{Host: "db.example", Port: 5432, Database: "artex", User: "artex", Password: "a;b"}},
-		{"postgres://artex:pw@db.example:5432/artex?sslmode=disable&ssl=true", base},
+		{"postgres://rootkit:pw@db.example:5432/rootkit?password=p%20w&sslmode=disable&ssl=true", pgxConnIdentity{Host: "db.example", Port: 5432, Database: "rootkit", User: "rootkit", Password: "p w"}},
+		{"postgres://rootkit:pw@db.example:5432/rootkit?password=a;b&sslmode=disable", pgxConnIdentity{Host: "db.example", Port: 5432, Database: "rootkit", User: "rootkit", Password: "a;b"}},
+		{"postgres://rootkit:pw@db.example:5432/rootkit?sslmode=disable&ssl=true", base},
 	} {
 		got := withConnectTimeout(tc.dsn, time.Minute)
 		if want := tc.dsn + "&connect_timeout=60"; got != want {
@@ -158,35 +158,35 @@ func TestWithConnectTimeout(t *testing.T) {
 		"sslmode=disable&connect%5Ftimeout=2",
 		"sslmode=disable&connect_timeout=",
 	} {
-		d := "postgres://artex:pw@db.example:5432/artex?" + raw
+		d := "postgres://rootkit:pw@db.example:5432/rootkit?" + raw
 		if got := withConnectTimeout(d, time.Minute); got != d {
 			t.Fatalf("existing connect_timeout in %q rewritten: %s", raw, got)
 		}
 	}
 	// PGCONNECT_TIMEOUT already bounds the connection; do not override it.
 	t.Setenv("PGCONNECT_TIMEOUT", "7")
-	if d := "postgres://artex:pw@db.example:5432/artex"; withConnectTimeout(d, time.Minute) != d {
+	if d := "postgres://rootkit:pw@db.example:5432/rootkit"; withConnectTimeout(d, time.Minute) != d {
 		t.Fatalf("PGCONNECT_TIMEOUT=7 overridden")
 	}
 	// A zero is the driver's "no timeout", and it means the same in the query
 	// as in the environment, so neither is filled in.
 	t.Setenv("PGCONNECT_TIMEOUT", "0")
-	if d := "postgres://artex:pw@db.example:5432/artex"; withConnectTimeout(d, time.Minute) != d {
+	if d := "postgres://rootkit:pw@db.example:5432/rootkit"; withConnectTimeout(d, time.Minute) != d {
 		t.Fatalf("PGCONNECT_TIMEOUT=0 overridden")
 	}
 	t.Setenv("PGCONNECT_TIMEOUT", "")
-	const zero = "postgres://artex:pw@db.example:5432/artex?connect_timeout=0"
+	const zero = "postgres://rootkit:pw@db.example:5432/rootkit?connect_timeout=0"
 	if got := withConnectTimeout(zero, time.Minute); got != zero {
 		t.Fatalf("explicit connect_timeout=0 rewritten: %q", got)
 	}
 	assertConnectTimeout(t, zero, 0)
 
 	// The multi-host form is parsed by pgx (host list), not net/url.
-	const multi = "postgres://artex:pw@h1:5432,h2:5432/artex?sslmode=disable"
+	const multi = "postgres://rootkit:pw@h1:5432,h2:5432/rootkit?sslmode=disable"
 	if got, want := withConnectTimeout(multi, time.Minute), multi+"&connect_timeout=60"; got != want {
 		t.Fatalf("multi-host = %q, want %q", got, want)
 	}
-	assertPGXIdentity(t, withConnectTimeout(multi, time.Minute), pgxConnIdentity{Host: "h1", Port: 5432, Database: "artex", User: "artex", Password: "pw"})
+	assertPGXIdentity(t, withConnectTimeout(multi, time.Minute), pgxConnIdentity{Host: "h1", Port: 5432, Database: "rootkit", User: "rootkit", Password: "pw"})
 
 	// A sub-second bound rounds up: 0 would mean "no timeout" to the driver.
 	if got, want := withConnectTimeout(dsn, 300*time.Millisecond), dsn+"&connect_timeout=1"; got != want {
@@ -237,8 +237,8 @@ func assertConnectTimeout(t *testing.T, dsn string, want time.Duration) {
 func TestWithConnectTimeoutKeywordValue(t *testing.T) {
 	// The ambient environment must not decide these cases.
 	clearPGXEnv(t)
-	const kv = "host=db.example port=5432 dbname=artex user=artex"
-	base := pgxConnIdentity{Host: "db.example", Port: 5432, Database: "artex", User: "artex"}
+	const kv = "host=db.example port=5432 dbname=rootkit user=rootkit"
+	base := pgxConnIdentity{Host: "db.example", Port: 5432, Database: "rootkit", User: "rootkit"}
 
 	// Both DSN forms get the default bound. The keyword/value pair goes at the
 	// start: appending it would let it join the last value (see the comment on
@@ -249,7 +249,7 @@ func TestWithConnectTimeoutKeywordValue(t *testing.T) {
 		dsn  string
 		want string
 	}{
-		{"url", "postgres://artex:pw@db.example:5432/artex?sslmode=disable", "postgres://artex:pw@db.example:5432/artex?sslmode=disable&connect_timeout=60"},
+		{"url", "postgres://rootkit:pw@db.example:5432/rootkit?sslmode=disable", "postgres://rootkit:pw@db.example:5432/rootkit?sslmode=disable&connect_timeout=60"},
 		{"keyword/value", kv, "connect_timeout=60 " + kv},
 	} {
 		got := withConnectTimeout(tc.dsn, time.Minute)
@@ -285,7 +285,7 @@ func TestWithConnectTimeoutKeywordValue(t *testing.T) {
 			// password "abc connect_timeout=60" with no timeout at all.
 			"trailing backslash",
 			kv + ` password=abc\`,
-			pgxConnIdentity{Host: "db.example", Port: 5432, Database: "artex", User: "artex", Password: "abc"},
+			pgxConnIdentity{Host: "db.example", Port: 5432, Database: "rootkit", User: "rootkit", Password: "abc"},
 		},
 		{
 			// password= + " connect_timeout=60" would parse as
@@ -342,11 +342,11 @@ func TestWithConnectTimeoutKeywordValue(t *testing.T) {
 	// A service file supplies the timeout through service=; that too wins. The
 	// file is a temp one, and PGSERVICEFILE points pgx at it.
 	serviceFile := filepath.Join(t.TempDir(), "pg_service.conf")
-	if err := os.WriteFile(serviceFile, []byte("[artex]\nhost=svc.example\nconnect_timeout=5\n"), 0o600); err != nil {
+	if err := os.WriteFile(serviceFile, []byte("[rootkit]\nhost=svc.example\nconnect_timeout=5\n"), 0o600); err != nil {
 		t.Fatalf("write service file: %v", err)
 	}
 	t.Setenv("PGSERVICEFILE", serviceFile)
-	const withService = "service=artex dbname=artex"
+	const withService = "service=rootkit dbname=rootkit"
 	if got := withConnectTimeout(withService, time.Minute); got != withService {
 		t.Fatalf("service-supplied connect_timeout overridden: %q", got)
 	}
@@ -354,7 +354,7 @@ func TestWithConnectTimeoutKeywordValue(t *testing.T) {
 	// Without a service the same DSN would be bounded, which is what makes the
 	// case above meaningful.
 	t.Setenv("PGSERVICEFILE", "")
-	if got, want := withConnectTimeout("dbname=artex", time.Minute), "connect_timeout=60 dbname=artex"; got != want {
+	if got, want := withConnectTimeout("dbname=rootkit", time.Minute), "connect_timeout=60 dbname=rootkit"; got != want {
 		t.Fatalf("service-free keyword/value = %q, want %q", got, want)
 	}
 
@@ -405,25 +405,25 @@ func TestKVNamesConnectTimeout(t *testing.T) {
 // when the target ping fails too, so a missing database is not mistaken for a
 // provisioning fault.
 func TestMaintenanceCreateFailure(t *testing.T) {
-	if err := maintenanceCreateFailure("artex", errors.New("connection refused")); err != nil {
+	if err := maintenanceCreateFailure("rootkit", errors.New("connection refused")); err != nil {
 		t.Fatalf("a non-timeout ping error was surfaced: %v", err)
 	}
 	wrapped := fmt.Errorf("failed to connect: %w", context.DeadlineExceeded)
-	err := maintenanceCreateFailure("artex", wrapped)
+	err := maintenanceCreateFailure("rootkit", wrapped)
 	if err == nil {
 		t.Fatal("a deadline-exceeded ping was swallowed")
 	}
 	if !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("deadline lost: %v", err)
 	}
-	if !strings.Contains(err.Error(), `"artex"`) {
+	if !strings.Contains(err.Error(), `"rootkit"`) {
 		t.Fatalf("database name missing from %q", err)
 	}
 
 	// A healthy target is not gated by the diagnostic: with no provisioning
 	// error the report is the ping failure alone.
-	const dsn = "postgres://artex:pw@db.example:5432/artex"
-	pingErr := errors.New(`database "artex" does not exist`)
+	const dsn = "postgres://rootkit:pw@db.example:5432/rootkit"
+	pingErr := errors.New(`database "rootkit" does not exist`)
 	plain := targetPingError(dsn, pingErr, nil)
 	if !strings.Contains(plain.Error(), "does not exist") {
 		t.Fatalf("ping error lost: %v", plain)
@@ -438,7 +438,7 @@ func TestMaintenanceCreateFailure(t *testing.T) {
 	// When both routes failed, the provisioning text explains the target ping
 	// instead of replacing it.
 	both := targetPingError(dsn, pingErr, err)
-	for _, want := range []string{"does not exist", "automatic database creation", "maintenance database", `"artex"`} {
+	for _, want := range []string{"does not exist", "automatic database creation", "maintenance database", `"rootkit"`} {
 		if !strings.Contains(both.Error(), want) {
 			t.Fatalf("%q missing from %v", want, both)
 		}

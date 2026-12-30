@@ -8,15 +8,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/cvss"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/knowledge"
-	"github.com/Autumn-27/artex/llmpolicy"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/spandanison/rootkit/cvss"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/knowledge"
+	"github.com/spandanison/rootkit/llmpolicy"
+	"github.com/spandanison/rootkit/traffic"
 )
 
 // DTO/serialization layer: each handler emits EXACTLY the frontend's spec shapes
-// (artex/web/src/lib/types.ts). These reshape db package structs so the
+// (rootkit/web/src/lib/types.ts). These reshape db package structs so the
 // internal DB model never leaks over the API. The db structs and the frontend are
 // the canonical contracts; this file maps one onto the other.
 

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Autumn-27/artex/traffic"
-	"github.com/Autumn-27/artex/wire"
+	"github.com/spandanison/rootkit/traffic"
+	"github.com/spandanison/rootkit/wire"
 )
 
 // The recorded traffic does not say which exchanges were released together.

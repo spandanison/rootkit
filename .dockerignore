@@ -3,13 +3,13 @@
 web/.next
 web/out
 server/webui/dist
-/artex
+/rootkit
 /data
 keys
 backups
 # Backup archives also appear under custom --output-dir directories.
-**/artex-db-*.sql.gz
-**/artex-data-*.tar.gz
+**/rootkit-db-*.sql.gz
+**/rootkit-data-*.tar.gz
 .env
 .env.*
 !.env.example
@@ -37,11 +37,11 @@ wordlists/seclists
 **/*.db-wal
 **/*.db-shm
 scheduler_state.json
-artex.new
-artex.new.sha256
-artex.old
-artex.failed
-artex.upgrade.json
+rootkit.new
+rootkit.new.sha256
+rootkit.old
+rootkit.failed
+rootkit.upgrade.json
 dist
 posture-runs
 benchmark-results

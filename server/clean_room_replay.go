@@ -20,12 +20,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/sourceintel"
-	"github.com/Autumn-27/artex/traffic"
-	"github.com/Autumn-27/artex/wire"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/egress"
+	"github.com/spandanison/rootkit/sourceintel"
+	"github.com/spandanison/rootkit/traffic"
+	"github.com/spandanison/rootkit/wire"
 )
 
 // Before a clean-room session takes a slot and a model, the server sends the

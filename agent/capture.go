@@ -8,12 +8,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/sidequestion"
-	"github.com/Autumn-27/norma/agentcore"
-	"github.com/Autumn-27/norma/harness"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/intercept"
+	"github.com/spandanison/rootkit/sidequestion"
+	"github.com/spandanison/norma/agentcore"
+	"github.com/spandanison/norma/harness"
+	"github.com/spandanison/norma/llm"
 )
 
 // captureRun drives one agent turn-to-completion over Session.Prompt and emits a

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>ARTEX Traffic Capture</title>
+  <title>RootKit Traffic Capture</title>
   <style>
     body { font: 13px system-ui, sans-serif; width: 320px; margin: 0; padding: 12px; }
     h1 { font-size: 14px; margin: 0 0 10px; }
@@ -17,12 +17,12 @@
   </style>
 </head>
 <body>
-  <h1>ARTEX Traffic Capture</h1>
+  <h1>RootKit Traffic Capture</h1>
 
-  <label for="serverUrl">ARTEX URL</label>
+  <label for="serverUrl">RootKit URL</label>
   <input id="serverUrl" placeholder="http://localhost:8787" />
   <label for="token">Token</label>
-  <input id="token" type="password" placeholder="ARTEX JWT (localStorage artex_token)" />
+  <input id="token" type="password" placeholder="RootKit JWT (localStorage rootkit_token)" />
 
   <button id="save">Save settings</button>
   <button id="start">Start capture</button>
@@ -33,7 +33,7 @@
   <div id="error" role="alert"></div>
 
   <p class="muted">
-    Captured text requests/responses are sent to the configured ARTEX server
+    Captured text requests/responses are sent to the configured RootKit server
     (Traffic page) as evidence and may contain session data. Start only on the
     tab you intend to capture. Press Stop when done, even if Traffic capture
     is turned off in System settings. Binary bodies (images, fonts) are skipped.

@@ -10,7 +10,7 @@ WHERE (SELECT setting::int FROM pg_settings WHERE name = 'lock_timeout') NOT BET
 
 -- Usage repair must apply exactly the same checks as the upgrade, but only
 -- to the task fallback. Run with the caller's privileges in both cases.
-CREATE OR REPLACE FUNCTION artex_cleanup_unused_indexes(usage_only boolean)
+CREATE OR REPLACE FUNCTION rootkit_cleanup_unused_indexes(usage_only boolean)
 RETURNS void LANGUAGE plpgsql AS $$
 DECLARE
     target record;
@@ -76,7 +76,7 @@ BEGIN
             -- LOCK TABLE does not serialize ALTER INDEX SET. A transactional
             -- rename and rename back take the index lock until commit without
             -- overwriting any options set by the other transaction.
-            temporary_name := format('artex_check_%s_%s', original, pg_backend_pid());
+            temporary_name := format('rootkit_check_%s_%s', original, pg_backend_pid());
             EXIT WHEN to_regclass(format('%I.%I', ns, temporary_name)) IS NOT NULL;
             EXECUTE format('ALTER INDEX %I.%I RENAME TO %I', ns, target.idx, temporary_name);
             EXECUTE format('ALTER INDEX %I.%I RENAME TO %I', ns, temporary_name, target.idx);
@@ -84,4 +84,4 @@ BEGIN
     END LOOP;
 END $$;
 
-SELECT artex_cleanup_unused_indexes(false);
+SELECT rootkit_cleanup_unused_indexes(false);

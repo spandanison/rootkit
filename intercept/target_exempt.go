@@ -7,8 +7,8 @@ import (
 	"net/netip"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/internal/managementnet"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/internal/managementnet"
 )
 
 // metadataAddrs are instance-metadata addresses that lie outside the link-local

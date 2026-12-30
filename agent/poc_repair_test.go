@@ -13,10 +13,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
-	"github.com/Autumn-27/artex/traffic"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/evidence"
+	"github.com/spandanison/rootkit/traffic"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // repairX is one exchange of the site app.test. headers are pairs; "req:" marks

@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/spandanison/rootkit/db"
 )
 
 func TestJudgeConfigCurrentTracksJudgeSettingsAndProfile(t *testing.T) {
 	d := targetTestDB(t)
-	t.Setenv("ARTEX_SECRET_KEY", strings.Repeat("00", 32))
+	t.Setenv("ROOTKIT_SECRET_KEY", strings.Repeat("00", 32))
 	if err := d.InitSecrets(t.TempDir()); err != nil {
 		t.Fatal(err)
 	}

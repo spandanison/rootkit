@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/norma/harness"
-	"github.com/Autumn-27/norma/llm"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/norma/harness"
+	"github.com/spandanison/norma/llm"
+	actool "github.com/spandanison/norma/tool"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
 )
 
 // acceptsRawInput is the assertion norma's harness makes before its schema

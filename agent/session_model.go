@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	"github.com/Autumn-27/norma/agentcore"
+	"github.com/spandanison/norma/agentcore"
 )
 
 // SecondModel holds what a session must respect of a second model that answers its

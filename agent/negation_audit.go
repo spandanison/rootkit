@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/spandanison/rootkit/db"
 )
 
 const (

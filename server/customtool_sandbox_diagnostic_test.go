@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/landlock"
-	"github.com/Autumn-27/artex/sandbox"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/landlock"
+	"github.com/spandanison/rootkit/sandbox"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // TestFormatSandboxScriptOutputKeepsTheWarningVisible is the script path's half
@@ -15,7 +15,7 @@ import (
 // not push the worker's policy warning out of the model-visible head that
 // actool.Capture keeps.
 func TestFormatSandboxScriptOutputKeepsTheWarningVisible(t *testing.T) {
-	warning := "artex-exec-wrap: WARNING: " + landlock.DegradedNotice + " (landlock: not supported by this kernel); the command runs without filesystem confinement."
+	warning := "rootkit-exec-wrap: WARNING: " + landlock.DegradedNotice + " (landlock: not supported by this kernel); the command runs without filesystem confinement."
 	resp := sandbox.ExecResponse{
 		ExitCode: 0,
 		Stdout:   strings.Repeat("print output line\n", 3000),
@@ -39,10 +39,10 @@ func TestSandboxScriptOutputIsCapturedOnce(t *testing.T) {
 	tc := &actool.ToolContext{OutputDir: dir}
 	body := formatSandboxScriptOutput(sandbox.ExecResponse{
 		Stdout: strings.Repeat("script output line\n", 3000),
-		Stderr: "artex-exec-wrap: WARNING: " + landlock.DegradedNotice + " (...)",
+		Stderr: "rootkit-exec-wrap: WARNING: " + landlock.DegradedNotice + " (...)",
 	})
 	// The formatter keeps the full body (no spill yet) and the warning first.
-	if !strings.HasPrefix(body, "artex-exec-wrap: WARNING:") {
+	if !strings.HasPrefix(body, "rootkit-exec-wrap: WARNING:") {
 		t.Fatalf("warning not first: %.80s", body)
 	}
 	entries, err := os.ReadDir(dir)
@@ -60,7 +60,7 @@ func TestSandboxScriptOutputIsCapturedOnce(t *testing.T) {
 	if len(entries) != 1 {
 		t.Fatalf("capture spilled %d files, want exactly one", len(entries))
 	}
-	if !strings.HasPrefix(out, "artex-exec-wrap: WARNING:") {
+	if !strings.HasPrefix(out, "rootkit-exec-wrap: WARNING:") {
 		t.Fatalf("warning not first after capture: %.80s", out)
 	}
 }

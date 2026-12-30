@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Autumn-27/norma/agentcore"
+	"github.com/spandanison/norma/agentcore"
 )
 
 func TestApplySecondModel(t *testing.T) {

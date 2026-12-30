@@ -10,13 +10,13 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sandbox"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/sandbox"
+	actool "github.com/spandanison/norma/tool"
 )
 
-// sandboxRequired puts the process in ARTEX_SANDBOX=required mode for one test.
+// sandboxRequired puts the process in ROOTKIT_SANDBOX=required mode for one test.
 func sandboxRequired(t *testing.T) {
 	t.Helper()
 	prev := agent.CurrentSandboxExecutor()

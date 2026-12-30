@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/agent"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // Root test of the command-output spill. The agent turned <run dir>/cmd-output into

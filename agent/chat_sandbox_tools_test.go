@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Autumn-27/artex/sandbox"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/rootkit/sandbox"
+	"github.com/spandanison/norma/llm"
 )
 
 // requestProbe records the system prompt and tool names of each request.

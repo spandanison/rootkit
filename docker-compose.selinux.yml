@@ -6,11 +6,11 @@
 # Usage:
 #   docker compose -f docker-compose.yml -f docker-compose.selinux.yml up -d
 services:
-  artex:
+  rootkit:
     volumes: !override
       - ./data:/app/data:Z
       - ./keys:/app/keys:Z
       - ./skills:/app/skills:z
-  artex-runner:
+  rootkit-runner:
     volumes:
       - ./skills:/app/skills:ro,z

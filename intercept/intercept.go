@@ -28,8 +28,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/db"
+	"github.com/spandanison/rootkit/config"
+	"github.com/spandanison/rootkit/db"
 	"golang.org/x/text/unicode/norm"
 	shsyntax "mvdan.cc/sh/v3/syntax"
 )

@@ -10,9 +10,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/intercept"
+	"github.com/spandanison/rootkit/sandbox"
 )
 
 func TestWirePolicyDialHonorsTargetApprovalGate(t *testing.T) {

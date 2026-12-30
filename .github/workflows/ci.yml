@@ -67,7 +67,7 @@ jobs:
             helm:
               - 'deploy/helm/**'
               - 'sandbox/**'
-              - 'cmd/artex-runner/**'
+              - 'cmd/rootkit-runner/**'
               - 'go.mod'
               - 'go.sum'
               - '.github/**'
@@ -91,7 +91,7 @@ jobs:
     if: &run-go ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.result != 'success' || needs.changes.outputs.go != 'false') }}
     runs-on: ubuntu-latest
     env: &go-env
-      ARTEX_PG_DSN: postgres://artex:testpass@localhost:5432/artextest?sslmode=disable
+      ROOTKIT_PG_DSN: postgres://rootkit:testpass@localhost:5432/rootkittest?sslmode=disable
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -129,19 +129,19 @@ jobs:
             sudo -u postgres psql -X -v ON_ERROR_STOP=1 <<'SQL'
           DO $$
           BEGIN
-            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'artex') THEN
-              CREATE ROLE artex WITH LOGIN SUPERUSER PASSWORD 'testpass';
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rootkit') THEN
+              CREATE ROLE rootkit WITH LOGIN SUPERUSER PASSWORD 'testpass';
             ELSE
-              ALTER ROLE artex WITH LOGIN SUPERUSER PASSWORD 'testpass';
+              ALTER ROLE rootkit WITH LOGIN SUPERUSER PASSWORD 'testpass';
             END IF;
           END
           $$;
           SQL
-            if ! sudo -u postgres psql -X -tAc "SELECT 1 FROM pg_database WHERE datname = 'artextest'" | grep -qx 1; then
-              sudo -u postgres createdb -O artex artextest
+            if ! sudo -u postgres psql -X -tAc "SELECT 1 FROM pg_database WHERE datname = 'rootkittest'" | grep -qx 1; then
+              sudo -u postgres createdb -O rootkit rootkittest
             fi
           )
-          psql "$ARTEX_PG_DSN" -X -v ON_ERROR_STOP=1 -c 'SELECT version()'
+          psql "$ROOTKIT_PG_DSN" -X -v ON_ERROR_STOP=1 -c 'SELECT version()'
       - name: gofmt
         run: |
           files=$(gofmt -l $(git ls-files '*.go'))
@@ -167,17 +167,17 @@ jobs:
           chmod 755 "$root_test_dir"
           trap 'sudo rm -rf "$root_test_dir"' EXIT
           go test -race -c -o "$root_test_dir/server.test" ./server
-          sudo env -u ARTEX_PG_DSN "$root_test_dir/server.test" -test.v \
+          sudo env -u ROOTKIT_PG_DSN "$root_test_dir/server.test" -test.v \
             -test.run 'Test(PermissionMigration|RunDir|ShareTask|ShareRun|ShareWith|TaskArchiveRestoreRunDirOwnership|PrepareExecPrivilege|IsolationSelf|LockDown|OpenJepaDir)'
       - name: online index scripts
         # Apply and roll back scripts/sql on a database built here from
-        # db/schema.sql and db/migrations. The job-level artextest database
+        # db/schema.sql and db/migrations. The job-level rootkittest database
         # never gets the schema (packages use suffixed databases), and cached
         # test results mean no test database is guaranteed to exist.
         env:
-          SQL_DSN: postgres://artex:testpass@localhost:5432/artextest_sqlscripts?sslmode=disable
+          SQL_DSN: postgres://rootkit:testpass@localhost:5432/rootkittest_sqlscripts?sslmode=disable
         run: |
-          psql "$ARTEX_PG_DSN" -X -v ON_ERROR_STOP=1 -c 'CREATE DATABASE artextest_sqlscripts'
+          psql "$ROOTKIT_PG_DSN" -X -v ON_ERROR_STOP=1 -c 'CREATE DATABASE rootkittest_sqlscripts'
           go run ./.github/scripts/setup-index-db.go
           psql "$SQL_DSN" -X -v ON_ERROR_STOP=1 -f scripts/sql/20261115-task-query-indexes.sql
           psql "$SQL_DSN" -X -v ON_ERROR_STOP=1 -f scripts/sql/20261115-task-query-indexes.rollback.sql

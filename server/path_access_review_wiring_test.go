@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/intercept"
+	"github.com/spandanison/rootkit/sandbox"
 )
 
 func TestTaskSandboxContextWiresPathAccessReviewer(t *testing.T) {

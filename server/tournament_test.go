@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/norma/llm"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/traffic"
 )
 
 func newTournamentServer(t *testing.T, branches int) *stallLab {
@@ -300,7 +300,7 @@ func TestOpenTournament(t *testing.T) {
 		}, 0, ""},
 		{"no budget for a worker", 3, func(l *stallLab, t *testing.T) {
 			dead(l, t)
-			t.Setenv("ARTEX_TASK_BUDGET_TOKENS", "100000")
+			t.Setenv("ROOTKIT_TASK_BUDGET_TOKENS", "100000")
 			ledger := testBudgetLedger(t, l.s.engine, l.task.ID)
 			_, meter := budgetIntent(t.Context(), ledger)
 			meter.Record(llm.Usage{InputTokens: 60_000})

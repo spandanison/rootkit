@@ -68,7 +68,7 @@ func TestHTTPProxyDialerConnectsToPinnedAddress(t *testing.T) {
 // The production default must reject an HTTPS proxy certificate that the
 // system trust pool does not contain.
 func TestHTTPSProxyDialerRejectsUntrustedProxyTLSByDefault(t *testing.T) {
-	t.Setenv("ARTEX_GLOBAL_EGRESS_PROXY_INSECURE_TLS", "")
+	t.Setenv("ROOTKIT_GLOBAL_EGRESS_PROXY_INSECURE_TLS", "")
 	proxy := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	}))

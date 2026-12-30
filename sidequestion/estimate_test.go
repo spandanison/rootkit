@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/norma/llm"
 )
 
 // A replayed thinking block, a redacted-thinking payload and a Gemini thought

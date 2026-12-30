@@ -19,7 +19,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/spandanison/rootkit/db"
 	"golang.org/x/net/http/httpguts"
 )
 
@@ -90,7 +90,7 @@ type HAREntry struct {
 	Response        HARResponse `json:"response"`
 	Cache           HARCache    `json:"cache"`
 	Timings         HARTimings  `json:"timings"`
-	ArtexExchangeID string      `json:"_artexExchangeId,omitempty"`
+	ArtexExchangeID string      `json:"_rootkitExchangeId,omitempty"`
 }
 
 type HARRequest struct {
@@ -194,7 +194,7 @@ type HARExportMeta struct {
 }
 
 // ImportHAR parses a HAR 1.2 JSON document and inserts valid entries into the
-// traffic store. ARTEX-exported entries carrying a valid _artexExchangeId
+// traffic store. RootKit-exported entries carrying a valid _rootkitExchangeId
 // preserve that ID so distinct exchanges within the same second round-trip
 // cleanly; external HAR entries receive a deterministic content-based har- ID
 // so re-importing the same HAR is idempotent and skips existing rows. URL
@@ -859,7 +859,7 @@ func (t *Traffic) ExportHAR(f PageQuery, opts HARExportOptions) (HAR, HARExportM
 	doc := HAR{
 		Log: &HARLog{
 			Version:         HARVersion,
-			Creator:         HARCreator{Name: "ARTEX", Version: creatorVer},
+			Creator:         HARCreator{Name: "RootKit", Version: creatorVer},
 			Entries:         entries,
 			Truncated:       meta.Truncated,
 			TruncatedReason: meta.TruncatedReason,

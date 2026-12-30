@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Autumn-27/artex/internal/managementnet"
+	"github.com/spandanison/rootkit/internal/managementnet"
 )
 
 // TestNeverListCoversEveryMetadataEndpoint checks the whole shared list at once

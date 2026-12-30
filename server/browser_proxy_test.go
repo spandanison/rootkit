@@ -22,10 +22,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/evidence"
+	"github.com/spandanison/rootkit/intercept"
+	"github.com/spandanison/rootkit/traffic"
 )
 
 func TestBrowserMCPRowWithProxyScopedCopy(t *testing.T) {
@@ -34,7 +34,7 @@ func TestBrowserMCPRowWithProxyScopedCopy(t *testing.T) {
 		Args: encodeJSON([]string{"--headless", "--browser", "chromium", "--proxy-server", "http://127.0.0.1:8788"}),
 		Env:  encodeJSON(map[string]string{"NODE_EXTRA_CA_CERTS": "/ca.pem"}),
 	}
-	authURL := "http://artex-task:101.token@127.0.0.1:43210"
+	authURL := "http://rootkit-task:101.token@127.0.0.1:43210"
 	scoped := browserMCPRowWithProxy(row, authURL)
 	if scoped == row {
 		t.Fatal("browserMCPRowWithProxy must copy the row")
@@ -63,7 +63,7 @@ func TestBrowserMCPRowWithCaptureCAPin(t *testing.T) {
 		t.Fatal(err)
 	}
 	tmpl := &x509.Certificate{
-		SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "ARTEX Test Capture CA"},
+		SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "RootKit Test Capture CA"},
 		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour),
 		IsCA: true, BasicConstraintsValid: true,
 	}
@@ -183,7 +183,7 @@ type stubNetConn struct{ net.Conn }
 func TestBrowserTaskPinDialResolvesPinnedAddress(t *testing.T) {
 	orig := browserLookupNetIP
 	t.Cleanup(func() { browserLookupNetIP = orig })
-	t.Setenv("ARTEX_LLM_BASE_URL", "")
+	t.Setenv("ROOTKIT_LLM_BASE_URL", "")
 	t.Setenv("LLM_BASE_URL", "")
 	m := &Manager{tasks: map[string]*Task{"42": {ID: "42"}}}
 	dial := m.browserTaskPinDial("42")
@@ -219,7 +219,7 @@ func TestBrowserTaskPinDialResolvesPinnedAddress(t *testing.T) {
 func TestBrowserTaskPinDialHardDeniesGatewayAliases(t *testing.T) {
 	orig := browserLookupNetIP
 	t.Cleanup(func() { browserLookupNetIP = orig })
-	t.Setenv("ARTEX_LLM_BASE_URL", "https://gateway.example.test/v1")
+	t.Setenv("ROOTKIT_LLM_BASE_URL", "https://gateway.example.test/v1")
 	m := &Manager{tasks: map[string]*Task{"42": {ID: "42"}}}
 	dial := m.browserTaskPinDial("42")
 	browserLookupNetIP = func(_ context.Context, host string) ([]netip.Addr, error) {
@@ -248,7 +248,7 @@ func TestBrowserTaskPinDialHardDeniesGatewayAliases(t *testing.T) {
 func TestBrowserTaskPinDialFailsClosedOnGatewayResolveFailure(t *testing.T) {
 	orig := browserLookupNetIP
 	t.Cleanup(func() { browserLookupNetIP = orig })
-	t.Setenv("ARTEX_LLM_BASE_URL", "https://gateway.example.test/v1")
+	t.Setenv("ROOTKIT_LLM_BASE_URL", "https://gateway.example.test/v1")
 	m := &Manager{tasks: map[string]*Task{"42": {ID: "42"}}}
 	dial := m.browserTaskPinDial("42")
 	browserLookupNetIP = func(_ context.Context, host string) ([]netip.Addr, error) {
@@ -375,7 +375,7 @@ func TestBrowserHardDeniedHost(t *testing.T) {
 			t.Errorf("host %q should not be hard denied by the local/platform rule", host)
 		}
 	}
-	t.Setenv("ARTEX_LLM_BASE_URL", "https://llm.internal.example/v1/chat")
+	t.Setenv("ROOTKIT_LLM_BASE_URL", "https://llm.internal.example/v1/chat")
 	m := &Manager{}
 	if !m.browserHardDeniedHost("llm.internal.example") {
 		t.Fatal("configured LLM host was not hard denied")
@@ -386,7 +386,7 @@ func TestBrowserHardDeniedHost(t *testing.T) {
 	if got := browserHostFromEndpoint("http://user:pass@api.example.test:8080/v1"); got != "api.example.test" {
 		t.Fatalf("browserHostFromEndpoint = %q", got)
 	}
-	t.Setenv("ARTEX_LLM_BASE_URL", "https://10.0.0.5/v1")
+	t.Setenv("ROOTKIT_LLM_BASE_URL", "https://10.0.0.5/v1")
 	if !m.browserHardDeniedHost("::ffff:10.0.0.5") {
 		t.Fatal("IPv4-mapped configured gateway address was not hard denied")
 	}

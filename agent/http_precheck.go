@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/spandanison/rootkit/intercept"
+	"github.com/spandanison/rootkit/traffic"
 )
 
 // A model can send an HTTP call before it has all of its values: the URL has no

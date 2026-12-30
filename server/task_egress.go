@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/sandbox"
 )
 
 // Bounds on the audit tail this endpoint reads. The file grows for the whole

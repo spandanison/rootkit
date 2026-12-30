@@ -18,7 +18,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
+	"github.com/spandanison/rootkit/agent"
 )
 
 const (

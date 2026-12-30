@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/spandanison/rootkit/db"
 )
 
 func TestObservationBlindspotsSurfacesUntestedDimensions(t *testing.T) {
@@ -648,8 +648,8 @@ func TestObservationBlindspotsBoundedSizeAndTruncationNoDB(t *testing.T) {
 		}
 	})
 
-	t.Run("adversarial ARTEX_DATA marker spam stays within byte cap", func(t *testing.T) {
-		spam := strings.Repeat("ARTEX_DATA_", 12)
+	t.Run("adversarial ROOTKIT_DATA marker spam stays within byte cap", func(t *testing.T) {
+		spam := strings.Repeat("ROOTKIT_DATA_", 12)
 		env := newDataEnvelope()
 		block := renderObservationBlindspots([]ObservationBlindspot{{
 			FactID:   1,

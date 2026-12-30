@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/norma/llm"
 	"github.com/google/uuid"
 )
 
@@ -30,9 +30,9 @@ func (p wireProvider) Stream(ctx context.Context, _ llm.CompletionRequest) iter.
 }
 
 func TestRecordKeptWhenWireBytesAreNotPostgresText(t *testing.T) {
-	dsn := os.Getenv("ARTEX_PG_DSN")
+	dsn := os.Getenv("ROOTKIT_PG_DSN")
 	if dsn == "" {
-		t.Skip("requires isolated ARTEX_PG_DSN")
+		t.Skip("requires isolated ROOTKIT_PG_DSN")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {

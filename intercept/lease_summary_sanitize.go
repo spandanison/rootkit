@@ -17,23 +17,23 @@ import (
 const (
 	leaseQuotedHookRefusal        = "(quoted text) Blocked by hook -"
 	leaseQuotedSynonymRefusal     = "(quoted text) Blocked by platform notice -"
-	leaseQuotedPlatformControl    = "(quoted text) ARTEX platform control -"
+	leaseQuotedPlatformControl    = "(quoted text) RootKit platform control -"
 	leaseQuotedBudgetReached      = "(quoted text) Budget reached -"
 	leaseQuotedEgressProxy        = "(quoted text) Egress proxy -"
 	leaseQuotedResourceExhaustion = "(quoted text) Resource Exhaustion -"
 	leaseQuotedScopeGuard         = "(quoted text) Scope guard -"
-	leaseDataMarkerReplacement    = "artex-data-marker-removed"
+	leaseDataMarkerReplacement    = "rootkit-data-marker-removed"
 )
 
 var (
 	leaseHookRefusalRe        = regexp.MustCompile(`(?i)blocked[ \t]+by[ \t]+hook[ \t]*:`)
 	leaseSynonymHookRefusalRe = regexp.MustCompile(`(?i)blocked[ \t]+by[ \t]+(?:platform|guard|proxy|policy|harness|sandbox|norma)[ \t]*:`)
-	leasePlatformControlRe    = regexp.MustCompile(`(?i)\[[ \t]*artex[ \t]+platform[ \t]+control[ \t]*,[ \t]*not[ \t]+target[ \t]+defense[ \t]*\]`)
+	leasePlatformControlRe    = regexp.MustCompile(`(?i)\[[ \t]*rootkit[ \t]+platform[ \t]+control[ \t]*,[ \t]*not[ \t]+target[ \t]+defense[ \t]*\]`)
 	leaseBudgetReachedRe      = regexp.MustCompile(`(?i)\[[ \t]*budget[ \t]+reached[ \t]*\]`)
 	leaseEgressProxyRe        = regexp.MustCompile(`(?i)\[[ \t]*egress[ \t]+proxy[ \t]*\]`)
 	leaseResourceExhaustionRe = regexp.MustCompile(`(?i)\[[ \t]*resource[ \t]+exhaustion[ \t]*\]`)
 	leaseScopeGuardRe         = regexp.MustCompile(`(?i)\[[ \t]*scope[ \t]+guard[ \t]*\]`)
-	leaseDataMarkerRe         = regexp.MustCompile(`(?i)artex_data`)
+	leaseDataMarkerRe         = regexp.MustCompile(`(?i)rootkit_data`)
 
 	leaseSummaryNeutralisers = []struct {
 		re          *regexp.Regexp
@@ -281,7 +281,7 @@ func canonicalizeLeaseSummary(s string) string {
 }
 
 // SanitizeLeaseSummary canonicalizes a holder intent summary, neutralizes
-// platform-voice markers, bracketed banners, and ARTEX_DATA markers, collapses
+// platform-voice markers, bracketed banners, and ROOTKIT_DATA markers, collapses
 // whitespace, and caps the result so lease diagnostics stay one short line.
 func SanitizeLeaseSummary(summary string) string {
 	s := canonicalizeLeaseSummary(summary)

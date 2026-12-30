@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/norma/skill"
+	"github.com/spandanison/norma/skill"
 )
 
 // The uploaded skill is installed under the name the skill parser reads from the

@@ -1,8 +1,8 @@
-# Instal ARTEX
+# Instal RootKit
 
 > Terjemahan bahasa Indonesia dari [INSTALL.md](INSTALL.md). Versi bahasa Inggris adalah rujukan resmi jika ada perbedaan.
 
-ARTEX di-host sendiri. Setup yang didukung adalah Docker Compose, yang menjalankan ARTEX dan
+RootKit di-host sendiri. Setup yang didukung adalah Docker Compose, yang menjalankan RootKit dan
 PostgreSQL sekaligus. Kamu membutuhkan API key LLM untuk eksplorasi, tetapi konsol tetap bisa start
 tanpanya dan key bisa ditambahkan nanti di UI.
 
@@ -18,9 +18,9 @@ tanpanya dan key bisa ditambahkan nanti di UI.
   Build dari checkout berhenti di `failed to parse platform` jika buildx tidak ada.
 - Rootless Podman berfungsi sebagai container engine selama socket API-nya dapat dijangkau sebagai
   Unix socket. Runner selalu melakukan dial ke `/var/run/docker.sock` di dalam container-nya, dan
-  Compose me-mount sisi host dari `ARTEX_DOCKER_SOCK`; `install.sh` dan `update.sh` mencari socket
+  Compose me-mount sisi host dari `ROOTKIT_DOCKER_SOCK`; `install.sh` dan `update.sh` mencari socket
   Podman rootless (`podman info`), memvalidasinya, dan menuliskannya ke `.env`. Set
-  `ARTEX_DOCKER_SOCK` sendiri untuk path engine lain. Networking tugas, batas cgroup dan port
+  `ROOTKIT_DOCKER_SOCK` sendiri untuk path engine lain. Networking tugas, batas cgroup dan port
   publishing di rootless Podman belum terverifikasi (#742), jadi skrip masih memberi peringatan
   alih-alih mengklaim dukungan penuh.
 - PostgreSQL 16 dijalankan oleh file Compose. Binary lokal atau container standalone membutuhkan
@@ -32,8 +32,8 @@ tanpanya dan key bisa ditambahkan nanti di UI.
 ## Opsi 1: skrip sekali klik (disarankan)
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/spandanison/RootKit.git
+cd RootKit
 ./install.sh
 ```
 
@@ -44,38 +44,38 @@ Buka <http://localhost:8787>. Pada kunjungan pertama, `/setup` meminta setup tok
 yang dicetak saat startup:
 
 ```bash
-docker compose logs artex | grep "Setup token"
+docker compose logs rootkit | grep "Setup token"
 ```
 
 ## Opsi 2: Docker Compose manual
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/spandanison/RootKit.git
+cd RootKit
 [ -f .env ] || cp .env.example .env   # set POSTGRES_PASSWORD, optionally an LLM key
-# set ARTEX_RUNNER_TOKEN too: Compose refuses to start while it is empty
+# set ROOTKIT_RUNNER_TOKEN too: Compose refuses to start while it is empty
 # (openssl rand -hex 32)
-docker compose build artex artex-runner
-docker compose --profile build-only build artex-worker artex-egress-proxy
+docker compose build rootkit rootkit-runner
+docker compose --profile build-only build rootkit-worker rootkit-egress-proxy
 docker compose up -d
-docker compose logs artex | grep "Setup token"
+docker compose logs rootkit | grep "Setup token"
 ```
 
-`ARTEX_RUNNER_TOKEN` sengaja kosong di `.env.example`: itu secret yang dipakai bersama oleh panel
+`ROOTKIT_RUNNER_TOKEN` sengaja kosong di `.env.example`: itu secret yang dipakai bersama oleh panel
 dan runner, jadi setiap instalasi butuh nilainya sendiri. Tempel hasil `openssl rand -hex 32`
-setelah `ARTEX_RUNNER_TOKEN=` sebelum perintah `docker compose` pertama. Di PowerShell, yang mungkin
+setelah `ROOTKIT_RUNNER_TOKEN=` sebelum perintah `docker compose` pertama. Di PowerShell, yang mungkin
 tidak punya `cp` dan `openssl`, dua langkah yang sama adalah:
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }   # keeps an existing .env
 $b = New-Object byte[] 32
 [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
--join ($b | ForEach-Object { $_.ToString('x2') })   # paste the output after ARTEX_RUNNER_TOKEN=
+-join ($b | ForEach-Object { $_.ToString('x2') })   # paste the output after ROOTKIT_RUNNER_TOKEN=
 ```
 
-Kedua perintah build diperlukan: `artex-worker` dan `artex-egress-proxy` adalah layanan build-only
+Kedua perintah build diperlukan: `rootkit-worker` dan `rootkit-egress-proxy` adalah layanan build-only
 yang dibuat runner per tugas, dan `docker compose up -d --build` biasa melewatinya (tugas pertama
-lalu gagal dengan `No such image: artex-egress-proxy:local`, #900).
+lalu gagal dengan `No such image: rootkit-egress-proxy:local`, #900).
 
 Buka <http://localhost:8787>, tempel setup token, lalu pilih password konsol.
 
@@ -83,7 +83,7 @@ Periksa stack:
 
 ```bash
 docker compose ps
-docker compose port artex 8787
+docker compose port rootkit 8787
 curl -sS http://127.0.0.1:8787/api/health
 ```
 
@@ -93,17 +93,17 @@ curl -sS http://127.0.0.1:8787/api/health
 ### Docker Desktop di Windows dan macOS
 
 Docker Desktop menyajikan bind mount host dengan cara yang menggagalkan self-test isolasi agent,
-sehingga container `artex` bisa restart berulang dengan `self-test failed`. Lapisi dengan file
+sehingga container `rootkit` bisa restart berulang dengan `self-test failed`. Lapisi dengan file
 named-volume:
 
 ```bash
 # From this checkout — the build-only sandbox images need an explicit build (#900):
-docker compose build artex artex-runner
-docker compose --profile build-only build artex-worker artex-egress-proxy
+docker compose build rootkit rootkit-runner
+docker compose --profile build-only build rootkit-worker rootkit-egress-proxy
 docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d
 ```
 
-Gunakan pasangan `-f` yang sama untuk perintah berikutnya (`logs`, `up -d artex`, `down`). Docker
+Gunakan pasangan `-f` yang sama untuk perintah berikutnya (`logs`, `up -d rootkit`, `down`). Docker
 Engine di dalam WSL2 dengan repository di `/mnt/c` mengalami masalah yang sama: gunakan overlay
 atau pindahkan checkout ke filesystem native WSL2. Lihat bagian README
 [Docker Desktop on Windows and macOS](README.md#docker-desktop-on-windows-and-macos) untuk migrasi
@@ -111,7 +111,7 @@ direktori `keys` dan `data` yang sudah ada.
 
 ### Akses dari mesin lain
 
-Konsol mengikat `127.0.0.1` secara default. Untuk mengaksesnya dari Windows saat ARTEX berjalan di
+Konsol mengikat `127.0.0.1` secara default. Untuk mengaksesnya dari Windows saat RootKit berjalan di
 WSL, dari server remote, atau dari host lain, pertahankan binding loopback dan gunakan tunnel:
 
 ```bash
@@ -122,11 +122,11 @@ lalu buka <http://localhost:8787> di mesinmu, atau ekspos dengan sengaja:
 
 ```bash
 # .env
-ARTEX_BIND_ADDR=0.0.0.0
+ROOTKIT_BIND_ADDR=0.0.0.0
 ```
 
 ```bash
-docker compose up -d artex
+docker compose up -d rootkit
 ```
 
 Ekspos hanya di balik firewall atau reverse proxy. Setup token melindungi klaim first-run, bukan
@@ -141,32 +141,32 @@ konsol setelahnya.
 
 ## Pemecahan masalah
 
-### `required variable ARTEX_RUNNER_TOKEN is missing a value`
+### `required variable ROOTKIT_RUNNER_TOKEN is missing a value`
 
 Compose berhenti sebelum build atau start apa pun karena `.env` tidak ada atau baris
-`ARTEX_RUNNER_TOKEN=`-nya kosong. `.env.example` tidak membawa token, dan hanya `install.sh` dan
+`ROOTKIT_RUNNER_TOKEN=`-nya kosong. `.env.example` tidak membawa token, dan hanya `install.sh` dan
 `update.sh` yang membuatnya. Jalankan Compose dari checkout, buat `.env` jika belum ada, dan set
 token seperti di [Opsi 2](#opsi-2-docker-compose-manual), yang memuat perintah PowerShell untuk
 Windows. Tempel nilai yang tercetak apa adanya: Compose tidak menjalankan perintah yang
-ditemukannya di `.env`, jadi baris seperti `ARTEX_RUNNER_TOKEN=$(openssl rand -hex 32)` ditolak
+ditemukannya di `.env`, jadi baris seperti `ROOTKIT_RUNNER_TOKEN=$(openssl rand -hex 32)` ditolak
 saat start.
 
-Jika `.env` sudah berisi token tetapi pesan tetap muncul, shell-mu punya `ARTEX_RUNNER_TOKEN`
+Jika `.env` sudah berisi token tetapi pesan tetap muncul, shell-mu punya `ROOTKIT_RUNNER_TOKEN`
 kosong sendiri, dan Compose membaca shell sebelum `.env`. Hapus dengan
-`unset ARTEX_RUNNER_TOKEN`, atau `Remove-Item Env:ARTEX_RUNNER_TOKEN` di PowerShell.
+`unset ROOTKIT_RUNNER_TOKEN`, atau `Remove-Item Env:ROOTKIT_RUNNER_TOKEN` di PowerShell.
 
 ### `http://localhost:8787` tidak menjawab
 
-1. `docker compose ps` harus menunjukkan `postgres` dan `artex` berjalan, bukan restarting.
-2. `docker compose port artex 8787` harus menunjukkan mapping. Jika tidak mencetak apa pun, kamu
+1. `docker compose ps` harus menunjukkan `postgres` dan `rootkit` berjalan, bukan restarting.
+2. `docker compose port rootkit 8787` harus menunjukkan mapping. Jika tidak mencetak apa pun, kamu
    menjalankan file Compose yang salah atau ada override yang menghapus port.
 3. `curl -sS http://127.0.0.1:8787/api/health` di host Docker. Jika mengembalikan `{"ok":true}`,
-   ARTEX hidup dan masalahnya di networking atau browser.
-4. Baca log startup: `docker compose logs --tail=120 artex`. Jangan bagikan setup token.
+   RootKit hidup dan masalahnya di networking atau browser.
+4. Baca log startup: `docker compose logs --tail=120 rootkit`. Jangan bagikan setup token.
 5. Jika browser tidak berada di host Docker, lihat
    [Akses dari mesin lain](#akses-dari-mesin-lain).
 
-### Container `artex` restart berulang
+### Container `rootkit` restart berulang
 
 Cari `self-test failed` atau `crash` di log. Di Docker Desktop, atau dengan Docker Engine di WSL2
 pada `/mnt/c`, gunakan [overlay Desktop](#docker-desktop-di-windows-dan-macos). Di Linux native,
@@ -176,7 +176,7 @@ POSIX, bukan mount Windows atau 9p.
 ### SELinux menolak akses ke `./data`, `./keys` atau `./skills`
 
 Di Fedora, RHEL, Rocky atau Alma dengan SELinux enforcing, bind mount membutuhkan label. Lapisi
-overlay opt-in, yang menerapkan label privat `:Z` sehingga hanya container ARTEX yang bisa membaca
+overlay opt-in, yang menerapkan label privat `:Z` sehingga hanya container RootKit yang bisa membaca
 key:
 
 ```bash
@@ -196,16 +196,16 @@ Instal plugin buildx:
 
 ### Build lokal berhenti dengan `agent isolation self-test failed`
 
-Binary yang dijalankan di luar Docker (`./install.sh` opsi 2, `./start.sh`, `./artex`) menjalankan
+Binary yang dijalankan di luar Docker (`./install.sh` opsi 2, `./start.sh`, `./rootkit`) menjalankan
 proses agent sebagai executor tanpa privilege (uid 10001), dan startup fail-closed ketika isolasi
 itu tidak dapat diperiksa:
 
-- `the server is not root` atau `the privilege drop is off`: jalankan ARTEX sebagai root, misalnya
+- `the server is not root` atau `the privilege drop is off`: jalankan RootKit sebagai root, misalnya
   `sudo ./start.sh`.
 - `the probe did not run through the Bash shim: exit status 126 ... Permission denied`: direktori
-  key adalah direktori binary `artex`, yang dibuat server menjadi 0700, sehingga executor tidak
+  key adalah direktori binary `rootkit`, yang dibuat server menjadi 0700, sehingga executor tidak
   dapat menjalankan binary. Build dari checkout ini default ke `keys/` di samping binary. Dengan
-  build lama, jalankan dengan `ARTEX_JWT_KEY_DIR="$PWD/keys"`, setelah memindahkan `jwt.key` dan
+  build lama, jalankan dengan `ROOTKIT_JWT_KEY_DIR="$PWD/keys"`, setelah memindahkan `jwt.key` dan
   `secret.key` yang ada ke `keys/` (tanpa `secret.key` secret tersimpan tidak dapat didekripsi), dan
   `chmod 755` direktori binary sekali.
 
@@ -222,14 +222,14 @@ ldd /usr/bin/bash
 
 Instal bash jika belum ada (`apt-get install -y bash` di Debian/Ubuntu, `apk add bash` di Alpine).
 Jika hanya `/bin/bash` yang ada, buat path yang diharapkan dengan `ln -s /bin/bash /usr/bin/bash`
-sebagai root, atau gunakan image Docker resmi yang sudah menyertakan bash. Restart ARTEX setelah
+sebagai root, atau gunakan image Docker resmi yang sudah menyertakan bash. Restart RootKit setelah
 diperbaiki.
 
 ### Pojok kanan atas menampilkan `dev`
 
 `dev` berarti build tidak membawa stempel versi, bukan branch yang berbeda. Checkout yang di-build
-lewat `install.sh` atau `update.sh` pada main terkini menstempel `ARTEX_VERSION` dari `git describe`
-dan `ARTEX_REVISION` dari `git rev-parse HEAD`. Untuk mengidentifikasi build lokal lama, jalankan
+lewat `install.sh` atau `update.sh` pada main terkini menstempel `ROOTKIT_VERSION` dari `git describe`
+dan `ROOTKIT_REVISION` dari `git rev-parse HEAD`. Untuk mengidentifikasi build lokal lama, jalankan
 `git describe --tags --always --dirty` atau `git rev-parse HEAD` di checkout tempat ia di-build.
 Jika checkout-nya sudah hilang, ID image dan tanggal build adalah satu-satunya penanda yang
 tersisa.
@@ -244,7 +244,7 @@ Hentikan proses yang memakai port (`ss -ltnp | grep 8787`) atau ubah sisi host d
 Token dicetak saat startup. Baca lagi dari log container saat ini:
 
 ```bash
-docker compose logs artex | grep -i "setup token"
+docker compose logs rootkit | grep -i "setup token"
 ```
 
 Jika setup first-run sudah selesai, gunakan password konsol. Restart stack tidak mereset password
@@ -252,8 +252,8 @@ yang sudah ada.
 
 ### Image GHCR tidak bisa di-pull
 
-`ghcr.io/baarai/artex:0.7.1` bisa di-pull tanpa kredensial GHCR. Error `denied` berarti tag salah
-ketik atau mendahului publikasi pertama: set `ARTEX_IMAGE_TAG` ke tag yang sudah terbit (`0.7.1`
+`ghcr.io/spandanison/rootkit:0.7.1` bisa di-pull tanpa kredensial GHCR. Error `denied` berarti tag salah
+ketik atau mendahului publikasi pertama: set `ROOTKIT_IMAGE_TAG` ke tag yang sudah terbit (`0.7.1`
 atau `latest`), atau gunakan build dari checkout di [Opsi 2](#opsi-2-docker-compose-manual).
 
 ## Update dan backup

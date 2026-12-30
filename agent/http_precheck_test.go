@@ -10,12 +10,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/norma/agentcore"
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/permission"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/norma/agentcore"
+	"github.com/spandanison/norma/llm"
+	"github.com/spandanison/norma/permission"
+	actool "github.com/spandanison/norma/tool"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/spandanison/rootkit/db"
 )
 
 // The part of each refusal that names its cause.

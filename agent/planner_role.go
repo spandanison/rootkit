@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"sync"
 
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/norma/harness"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/rootkit/intercept"
+	"github.com/spandanison/norma/harness"
+	"github.com/spandanison/norma/llm"
 )
 
 const (

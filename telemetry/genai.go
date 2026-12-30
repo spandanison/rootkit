@@ -1,13 +1,13 @@
 package telemetry
 
 import (
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/norma/llm"
 	"go.opentelemetry.io/otel/attribute"
 )
 
 // Attribute keys from the OTel GenAI semantic conventions
-// (github.com/open-telemetry/semantic-conventions-genai), plus ARTEX's own
-// identifiers under the artex.* namespace.
+// (github.com/open-telemetry/semantic-conventions-genai), plus RootKit's own
+// identifiers under the rootkit.* namespace.
 const (
 	AttrOperationName         = "gen_ai.operation.name"
 	AttrProviderName          = "gen_ai.provider.name"
@@ -28,9 +28,9 @@ const (
 	AttrErrorType             = "error.type"
 	AttrExceptionType         = "exception.type"
 
-	AttrTaskID     = "artex.task.id"
-	AttrIntentID   = "artex.intent.id"
-	AttrLLMProfile = "artex.llm.profile"
+	AttrTaskID     = "rootkit.task.id"
+	AttrIntentID   = "rootkit.intent.id"
+	AttrLLMProfile = "rootkit.llm.profile"
 
 	// OperationChat is gen_ai.operation.name for a chat completion.
 	OperationChat = "chat"

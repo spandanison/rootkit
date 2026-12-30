@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/norma/llm"
 )
 
 // spend records n tokens as one task-level call; finishWorker records one
@@ -111,10 +111,10 @@ func TestDispatchStopsUnderOneWorkerEstimate(t *testing.T) {
 func TestBudgetUnsetIsPassthrough(t *testing.T) {
 	for _, v := range []string{"", "0", "abc"} {
 		for _, k := range []string{
-			"ARTEX_TASK_BUDGET_TOKENS", "ARTEX_TASK_BUDGET_TURNS",
-			"ARTEX_INTENT_BUDGET_TOKENS", "ARTEX_INTENT_BUDGET_TURNS",
-			"ARTEX_TASK_BUDGET_COST", "ARTEX_TASK_BUDGET_USD",
-			"ARTEX_INTENT_BUDGET_COST", "ARTEX_INTENT_BUDGET_USD",
+			"ROOTKIT_TASK_BUDGET_TOKENS", "ROOTKIT_TASK_BUDGET_TURNS",
+			"ROOTKIT_INTENT_BUDGET_TOKENS", "ROOTKIT_INTENT_BUDGET_TURNS",
+			"ROOTKIT_TASK_BUDGET_COST", "ROOTKIT_TASK_BUDGET_USD",
+			"ROOTKIT_INTENT_BUDGET_COST", "ROOTKIT_INTENT_BUDGET_USD",
 		} {
 			t.Setenv(k, v)
 		}
@@ -458,10 +458,10 @@ func TestBudgetsFromEnvCostAndAliases(t *testing.T) {
 	clearAll := func(t *testing.T) {
 		t.Helper()
 		for _, k := range []string{
-			"ARTEX_TASK_BUDGET_TOKENS", "ARTEX_TASK_BUDGET_TURNS",
-			"ARTEX_INTENT_BUDGET_TOKENS", "ARTEX_INTENT_BUDGET_TURNS",
-			"ARTEX_TASK_BUDGET_COST", "ARTEX_TASK_BUDGET_USD",
-			"ARTEX_INTENT_BUDGET_COST", "ARTEX_INTENT_BUDGET_USD",
+			"ROOTKIT_TASK_BUDGET_TOKENS", "ROOTKIT_TASK_BUDGET_TURNS",
+			"ROOTKIT_INTENT_BUDGET_TOKENS", "ROOTKIT_INTENT_BUDGET_TURNS",
+			"ROOTKIT_TASK_BUDGET_COST", "ROOTKIT_TASK_BUDGET_USD",
+			"ROOTKIT_INTENT_BUDGET_COST", "ROOTKIT_INTENT_BUDGET_USD",
 		} {
 			t.Setenv(k, "")
 		}
@@ -469,8 +469,8 @@ func TestBudgetsFromEnvCostAndAliases(t *testing.T) {
 
 	t.Run("primary cost vars", func(t *testing.T) {
 		clearAll(t)
-		t.Setenv("ARTEX_TASK_BUDGET_COST", "5.00")
-		t.Setenv("ARTEX_INTENT_BUDGET_COST", "0.75")
+		t.Setenv("ROOTKIT_TASK_BUDGET_COST", "5.00")
+		t.Setenv("ROOTKIT_INTENT_BUDGET_COST", "0.75")
 		task, intent := BudgetsFromEnv()
 		if task != NewBudgetWithCost(0, 0, 5_000_000) || intent != NewBudgetWithCost(0, 0, 750_000) {
 			t.Fatalf("got task=%+v intent=%+v", task, intent)
@@ -482,8 +482,8 @@ func TestBudgetsFromEnvCostAndAliases(t *testing.T) {
 
 	t.Run("usd fallback aliases", func(t *testing.T) {
 		clearAll(t)
-		t.Setenv("ARTEX_TASK_BUDGET_USD", "2.5")
-		t.Setenv("ARTEX_INTENT_BUDGET_USD", "0.25")
+		t.Setenv("ROOTKIT_TASK_BUDGET_USD", "2.5")
+		t.Setenv("ROOTKIT_INTENT_BUDGET_USD", "0.25")
 		task, intent := BudgetsFromEnv()
 		if task != NewBudgetWithCost(0, 0, 2_500_000) || intent != NewBudgetWithCost(0, 0, 250_000) {
 			t.Fatalf("got task=%+v intent=%+v", task, intent)
@@ -492,10 +492,10 @@ func TestBudgetsFromEnvCostAndAliases(t *testing.T) {
 
 	t.Run("cost overrides usd alias", func(t *testing.T) {
 		clearAll(t)
-		t.Setenv("ARTEX_TASK_BUDGET_COST", "1.50")
-		t.Setenv("ARTEX_TASK_BUDGET_USD", "9.99")
-		t.Setenv("ARTEX_INTENT_BUDGET_COST", "0")
-		t.Setenv("ARTEX_INTENT_BUDGET_USD", "0.50")
+		t.Setenv("ROOTKIT_TASK_BUDGET_COST", "1.50")
+		t.Setenv("ROOTKIT_TASK_BUDGET_USD", "9.99")
+		t.Setenv("ROOTKIT_INTENT_BUDGET_COST", "0")
+		t.Setenv("ROOTKIT_INTENT_BUDGET_USD", "0.50")
 		task, intent := BudgetsFromEnv()
 		if task.CostMicros != 1_500_000 || intent.CostMicros != Unlimited {
 			t.Fatalf("got task=%+v intent=%+v, want task=1500000 intent=Unlimited", task, intent)
@@ -666,7 +666,7 @@ func TestBudgetCacheFactorFromEnv(t *testing.T) {
 		{"abc", 1.0},
 	} {
 		t.Run("raw="+tc.raw, func(t *testing.T) {
-			t.Setenv("ARTEX_BUDGET_CACHE_FACTOR", tc.raw)
+			t.Setenv("ROOTKIT_BUDGET_CACHE_FACTOR", tc.raw)
 			if got := BudgetCacheFactorFromEnv(); got != tc.want {
 				t.Fatalf("BudgetCacheFactorFromEnv(%q) = %v, want %v", tc.raw, got, tc.want)
 			}

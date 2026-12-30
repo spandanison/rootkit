@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/traffic"
-	"github.com/Autumn-27/artex/wire"
-	"github.com/Autumn-27/norma/permission"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/egress"
+	"github.com/spandanison/rootkit/intercept"
+	"github.com/spandanison/rootkit/traffic"
+	"github.com/spandanison/rootkit/wire"
+	"github.com/spandanison/norma/permission"
+	actool "github.com/spandanison/norma/tool"
 )
 
 const (

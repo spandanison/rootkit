@@ -1,4 +1,4 @@
-// Package db is the PostgreSQL data source for ARTEX (replacing the old graph
+// Package db is the PostgreSQL data source for RootKit (replacing the old graph
 // single-file SQLite). It opens the connection, applies the schema, and seeds
 // the built-in agents and variable catalog.
 //
@@ -27,7 +27,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Autumn-27/artex/config"
+	"github.com/spandanison/rootkit/config"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	_ "github.com/jackc/pgx/v5/stdlib" // pgx database/sql driver ("pgx")
@@ -105,23 +105,23 @@ func coordinateWithSchemaMigration(tx *sql.Tx) error {
 }
 
 // DSN resolves the PostgreSQL connection string and reports where it came from.
-// Precedence: env ARTEX_PG_DSN > ARTEX_PG_HOST/USER/PASSWORD/DBNAME > config
+// Precedence: env ROOTKIT_PG_DSN > ROOTKIT_PG_HOST/USER/PASSWORD/DBNAME > config
 // file (config.json). There is no built-in default — it errors if no source
 // is configured.
 func DSN() (dsn, source string, err error) {
 	return config.PostgresDSN()
 }
 
-// SuffixTestDatabase rewrites the ARTEX_PG_DSN environment variable so its
-// database name carries the given suffix (artex -> artex_agent). Called from
+// SuffixTestDatabase rewrites the ROOTKIT_PG_DSN environment variable so its
+// database name carries the given suffix (rootkit -> rootkit_agent). Called from
 // package TestMain functions so every go test package runs against its own
 // database: parallel package processes then cannot contend on the same tables
-// (the under-load deadlock family, #80). No-op when ARTEX_PG_DSN is unset —
+// (the under-load deadlock family, #80). No-op when ROOTKIT_PG_DSN is unset —
 // config-file and production paths are untouched. Open creates the suffixed
 // database automatically (ensureDatabase) and builds its schema only on the
 // first Open of the process.
 func SuffixTestDatabase(suffix string) {
-	v := strings.TrimSpace(os.Getenv("ARTEX_PG_DSN"))
+	v := strings.TrimSpace(os.Getenv("ROOTKIT_PG_DSN"))
 	if v == "" {
 		return
 	}
@@ -131,7 +131,7 @@ func SuffixTestDatabase(suffix string) {
 	}
 	u.Path = "/" + strings.TrimPrefix(u.Path, "/") + "_" + suffix
 	suffixedTestDSN = u.String()
-	_ = os.Setenv("ARTEX_PG_DSN", suffixedTestDSN)
+	_ = os.Setenv("ROOTKIT_PG_DSN", suffixedTestDSN)
 }
 
 var (
@@ -266,7 +266,7 @@ const DefaultStartupConnectTimeout = 15 * time.Second
 // startupConnectTimeoutEnv overrides DefaultStartupConnectTimeout. A Go
 // duration ("30s", "2m") or a number of seconds is accepted; an invalid,
 // non-positive, or over-maxStartupConnectTimeout value keeps the default.
-const startupConnectTimeoutEnv = "ARTEX_PG_CONNECT_TIMEOUT"
+const startupConnectTimeoutEnv = "ROOTKIT_PG_CONNECT_TIMEOUT"
 
 // maxStartupConnectTimeout caps the configured bound. A bound this large
 // protects nothing (the point is to fail fast on an unreachable host), and it

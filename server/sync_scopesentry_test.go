@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/mcphttp"
-	"github.com/Autumn-27/norma/skill"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/mcphttp"
+	"github.com/spandanison/norma/skill"
 )
 
 func TestSelectMCPByName(t *testing.T) {

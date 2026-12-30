@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Autumn-27/norma/llm"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/norma/llm"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // BashLoopSession is the per-call handle the worker receives when a Bash tool

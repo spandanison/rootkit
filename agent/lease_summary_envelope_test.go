@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/spandanison/rootkit/intercept"
 )
 
 func hostileLeaseSummary(env dataEnvelope) string {

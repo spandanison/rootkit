@@ -25,7 +25,7 @@ type fakeKubeAPI struct {
 
 	mu    sync.Mutex
 	objs  map[string]map[string]map[string]any // kind -> name -> object
-	ops   []string                             // "create pods/artex-w-..." in order
+	ops   []string                             // "create pods/rootkit-w-..." in order
 	execs [][]string                           // argv of every exec
 	// container of every exec, parallel to execs
 	execContainers []string
@@ -50,7 +50,7 @@ type fakeKubeAPI struct {
 func newFakeKubeAPI(t *testing.T) (*fakeKubeAPI, *httptest.Server) {
 	f := &fakeKubeAPI{
 		t:       t,
-		ns:      "artex",
+		ns:      "rootkit",
 		token:   "test-sa-token",
 		objs:    map[string]map[string]map[string]any{"pods": {}, "services": {}, "networkpolicies": {}},
 		podMode: map[string]string{},

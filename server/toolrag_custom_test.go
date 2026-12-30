@@ -6,10 +6,10 @@ import (
 	"encoding/json"
 	"testing"
 
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/spandanison/norma/tool"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
 )
 
 // Tool RAG never hides a custom tool that the operator enabled and bound, and
@@ -35,9 +35,9 @@ func TestToolRAGKeepsBoundCustomTools(t *testing.T) {
 		t.Cleanup(func() { _ = pg.DeleteCustomTool(row.Key) })
 	}
 
-	t.Setenv("ARTEX_TOOL_RAG_TOPK", "1")
+	t.Setenv("ROOTKIT_TOOL_RAG_TOPK", "1")
 	run := func(env string) map[string]actool.CoreTool {
-		t.Setenv("ARTEX_TOOL_RAG", env)
+		t.Setenv("ROOTKIT_TOOL_RAG", env)
 		ctx := agent.WithToolQuery(t.Context(), "look up a CVE record")
 		out, _, cleanup := agent.AugmentTools(ctx, "worker", agent.NewToolSet(nil, "").WorkerTools())
 		cleanup()
@@ -113,9 +113,9 @@ func TestToolRAGCatalogFailureCustomToolEligibility(t *testing.T) {
 		return built, agent.DeferredInfo{}, func() {}
 	})
 
-	t.Setenv("ARTEX_TOOL_RAG_TOPK", "1")
+	t.Setenv("ROOTKIT_TOOL_RAG_TOPK", "1")
 	run := func(ctx context.Context, agentKey, ragEnv string) map[string]actool.CoreTool {
-		t.Setenv("ARTEX_TOOL_RAG", ragEnv)
+		t.Setenv("ROOTKIT_TOOL_RAG", ragEnv)
 		ctx = agent.WithToolQuery(ctx, "look up a CVE record")
 		out, _, cleanup := agent.AugmentTools(ctx, agentKey, agent.NewToolSet(nil, "").WorkerTools())
 		cleanup()

@@ -4,7 +4,7 @@ import (
 	"net"
 	"testing"
 
-	"github.com/Autumn-27/artex/internal/managementnet"
+	"github.com/spandanison/rootkit/internal/managementnet"
 )
 
 // TestEveryCanonicalMetadataEndpointIsBlocked keeps this transport in parity

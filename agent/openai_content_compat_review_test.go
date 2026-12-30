@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/norma/llm"
 )
 
 // Even when a gateway labels an SSE response as JSON, a requested stream must

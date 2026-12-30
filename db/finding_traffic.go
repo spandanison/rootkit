@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/cvss"
-	"github.com/Autumn-27/artex/notify"
+	"github.com/spandanison/rootkit/cvss"
+	"github.com/spandanison/rootkit/notify"
 )
 
 var (

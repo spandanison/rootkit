@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/spandanison/norma/tool"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sourceintel"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/sourceintel"
 )
 
 const leadTask = 900020

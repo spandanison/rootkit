@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/traffic"
 )
 
 type fingerprintRoundTripFunc func(*http.Request) (*http.Response, error)

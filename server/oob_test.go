@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/oob"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/oob"
+	actool "github.com/spandanison/norma/tool"
 )
 
 func TestOOBProbeToolDisabledByDefault(t *testing.T) {

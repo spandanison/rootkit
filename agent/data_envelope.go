@@ -21,7 +21,7 @@ import (
 // marker copied into a fact survives JSON encoding literally, where the
 // neutraliser below finds it.
 const (
-	dataMarkerStem  = "ARTEX_DATA"
+	dataMarkerStem  = "ROOTKIT_DATA"
 	dataOpenPrefix  = "[[" + dataMarkerStem + " nonce="
 	dataClosePrefix = "[[END_" + dataMarkerStem + " nonce="
 	dataNonceBytes  = 16
@@ -32,7 +32,7 @@ const (
 // character that is not in the stem and contains no uppercase 'A', so the
 // rewritten text cannot form a new stem with its neighbours: the data can
 // neither open nor close a frame, whatever nonce it guesses.
-var dataMarkerNeutraliser = strings.NewReplacer(dataMarkerStem, "artex-data-marker-removed")
+var dataMarkerNeutraliser = strings.NewReplacer(dataMarkerStem, "rootkit-data-marker-removed")
 
 // NeutraliseDataMarker applies that rewrite, which makes text longer, for a
 // caller that has to bound the text by its final size. A second pass changes

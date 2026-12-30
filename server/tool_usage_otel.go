@@ -6,13 +6,13 @@ import (
 	"errors"
 	"strconv"
 
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/spandanison/norma/tool"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
 
-	"github.com/Autumn-27/artex/telemetry"
+	"github.com/spandanison/rootkit/telemetry"
 )
 
 // offToolSpan is what startToolSpan returns while telemetry is off: ending it

@@ -38,9 +38,9 @@ access. Inspect the actual request/response with `traffic_get`/`traffic_blob` an
 bind the relevant evidence through the existing finding workflow. The comparison
 never assigns a vulnerability verdict, verifies a finding or changes its state.
 
-The workflow is inspired by FailSafe ARTEX's
-[`diff_identity`](https://github.com/failsafe-security/artex/blob/main/traffic/traffic.go),
-implemented here using ARTEX's existing evidence and tool catalog interfaces.
+The workflow is inspired by FailSafe RootKit's
+[`diff_identity`](https://github.com/failsafe-security/rootkit/blob/main/traffic/traffic.go),
+implemented here using RootKit's existing evidence and tool catalog interfaces.
 
 ## Replaying recorded requests under several identities
 

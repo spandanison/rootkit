@@ -12,8 +12,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/traffic/rewrite"
+	"github.com/spandanison/rootkit/egress"
+	"github.com/spandanison/rootkit/traffic/rewrite"
 )
 
 func bashSample(taskID, callToken, id string, status int, body string, duration int64) BashLoopSample {
@@ -78,7 +78,7 @@ func TestBashLoopGuardPreemptsAfterRepeatAndAnswers429(t *testing.T) {
 	if resp == nil || resp.StatusCode != http.StatusTooManyRequests {
 		t.Fatalf("synthetic preempt response = %+v", resp)
 	}
-	wantBody := "[ARTEX-PROXY: loop preempted after 80 identical responses]"
+	wantBody := "[RootKit-PROXY: loop preempted after 80 identical responses]"
 	if string(resp.Body) != wantBody {
 		t.Fatalf("synthetic body = %q, want %q", resp.Body, wantBody)
 	}
@@ -588,7 +588,7 @@ func TestBashLoopGuardProxyShortCircuitIsolatesWorkers(t *testing.T) {
 	if resp.StatusCode != http.StatusTooManyRequests {
 		t.Fatalf("worker B excess status = %d, want 429; body=%q", resp.StatusCode, body)
 	}
-	if string(body) != "[ARTEX-PROXY: loop preempted after 3 identical responses]" {
+	if string(body) != "[RootKit-PROXY: loop preempted after 3 identical responses]" {
 		t.Fatalf("worker B excess body = %q", body)
 	}
 	if hits.Load() != 3 {

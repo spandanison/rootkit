@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic, offline multi-language web source surface extractor.
 
-Emits an artex.source_surface.v1 JSON document (routes, auth hints, and bounded
+Emits an rootkit.source_surface.v1 JSON document (routes, auth hints, and bounded
 secret-redacted high-signal sinks) with strict file/size/route/sink caps and
 symlink escape protection. Zero third-party dependencies (Python 3 stdlib only).
 """
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = "artex.source_surface.v1"
+SCHEMA_VERSION = "rootkit.source_surface.v1"
 
 DEFAULT_MAX_FILES = 2000
 DEFAULT_MAX_FILE_BYTES = 512 * 1024
@@ -1419,7 +1419,7 @@ def extract_dir(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Extract an artex.source_surface.v1 JSON document from a source directory."
+        description="Extract an rootkit.source_surface.v1 JSON document from a source directory."
     )
     parser.add_argument("root", help="Source root directory to scan")
     parser.add_argument("-o", "--output", help="Write JSON output to file instead of stdout")

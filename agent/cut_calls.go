@@ -9,8 +9,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/norma/harness"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/norma/harness"
+	"github.com/spandanison/norma/llm"
 )
 
 // A reply can end inside the arguments of a tool call: the output token limit was
@@ -22,7 +22,7 @@ import (
 // a marked call and says why.
 
 const (
-	cutCallKey   = "artex_cut_off_call"
+	cutCallKey   = "rootkit_cut_off_call"
 	cutByLimit   = "output token limit"
 	cutByStream  = "the reply was interrupted"
 	cutCallBegin = 200 // characters kept of what was received

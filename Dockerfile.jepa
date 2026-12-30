@@ -1,4 +1,4 @@
-# artex-jepa: the optional world model sidecar (docs/jepa.md), started by
+# rootkit-jepa: the optional world model sidecar (docs/jepa.md), started by
 # docker-compose.jepa.yml. The panel and the sandbox images do not need it.
 #
 # The Python dependencies come from jepa_service/requirements.lock, the fully
@@ -31,13 +31,13 @@ WORKDIR /app
 COPY jepa_service/src/jepa_service /app/jepa_service
 # All interfaces inside the container: the internal network (Compose) or the
 # NetworkPolicy (Helm) decides who reaches the port, and every request needs
-# the bearer token. ARTEX_JEPA_TOKEN is given at run time, never built in.
-ENV ARTEX_JEPA_ADDR=0.0.0.0:8790
-ARG ARTEX_VERSION=dev
-ARG ARTEX_REVISION=
-LABEL org.opencontainers.image.title="ARTEX JEPA sidecar" \
-      org.opencontainers.image.version="${ARTEX_VERSION}" \
-      org.opencontainers.image.revision="${ARTEX_REVISION}"
+# the bearer token. ROOTKIT_JEPA_TOKEN is given at run time, never built in.
+ENV ROOTKIT_JEPA_ADDR=0.0.0.0:8790
+ARG ROOTKIT_VERSION=dev
+ARG ROOTKIT_REVISION=
+LABEL org.opencontainers.image.title="RootKit JEPA sidecar" \
+      org.opencontainers.image.version="${ROOTKIT_VERSION}" \
+      org.opencontainers.image.revision="${ROOTKIT_REVISION}"
 USER 10002:10002
 EXPOSE 8790
 CMD ["python", "-m", "jepa_service.serve"]

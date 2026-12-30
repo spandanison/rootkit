@@ -13,16 +13,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sidequestion"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/sidequestion"
 )
 
 // shutdownWithOpenStream opens target as a browser tab does, stops the server
-// the way cmd/artex does (cancel its context, then http.Server.Shutdown) and
+// the way cmd/rootkit does (cancel its context, then http.Server.Shutdown) and
 // reports what Shutdown returned.
 func shutdownWithOpenStream(t *testing.T, s *Server, stop context.CancelFunc, h http.HandlerFunc, target string) error {
 	t.Helper()
-	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), artexUser(t, s), 0)
+	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), rootkitUser(t, s), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -402,7 +402,7 @@ func TestActivityReplayStopsEarly(t *testing.T) {
 			ctx, stop := context.WithCancel(t.Context())
 			defer stop()
 			s := &Server{m: m, engine: NewEngine(m), ctx: ctx, jwtKey: []byte("0123456789abcdef0123456789abcdef"), sessions: newMemSessions()}
-			tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), artexUser(t, s), 0)
+			tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), rootkitUser(t, s), 0)
 			if err != nil {
 				t.Fatal(err)
 			}

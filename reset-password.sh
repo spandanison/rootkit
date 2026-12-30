@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # =============================================================================
-# ARTEX admin password reset script
+# RootKit admin password reset script
 #
-# The login username is fixed as ARTEX; the password is stored as a bcrypt hash on
-# the ARTEX row of the users table (in the auth.password_hash setting on a database
+# The login username is fixed as RootKit; the password is stored as a bcrypt hash on
+# the RootKit row of the users table (in the auth.password_hash setting on a database
 # from before that table, which the server moves at its next start). The same
 # transaction increments auth.password_version and revokes the account's sessions.
 # This script uses pgcrypto to generate the bcrypt hash
 # in-database, compatible with the backend (x/crypto/bcrypt). The running process
-# reads that version only at startup, so ARTEX must be restarted after a reset.
+# reads that version only at startup, so RootKit must be restarted after a reset.
 #
 # Two deployments:
 #   local (default) — host connects to the database directly with psql. Connection
-#                    info priority: args > --dsn/$ARTEX_PG_DSN > $ARTEX_PG_HOST/PORT/USER/
-#                    PASSWORD/DBNAME/SSLMODE > database.* of --config, $ARTEX_CONFIG or
+#                    info priority: args > --dsn/$ROOTKIT_PG_DSN > $ROOTKIT_PG_HOST/PORT/USER/
+#                    PASSWORD/DBNAME/SSLMODE > database.* of --config, $ROOTKIT_CONFIG or
 #                    ./config.json
 #   docker          — runs psql inside the postgres container via `docker compose
 #                    exec` (or `docker exec`) (compose does not expose 5432 by default).
@@ -21,8 +21,8 @@
 # Usage examples:
 #   ./reset-password.sh                          # local, auto-reads config.json/env, prompts for the new password
 #   ./reset-password.sh -p 'New-Passphrase!'     # local, new password given directly (at least 12 characters)
-#   ./reset-password.sh --dsn postgres://u:p@h:5432/artex
-#   ./reset-password.sh -H 127.0.0.1 -P 5433 -U autopentest -W pass -d artex
+#   ./reset-password.sh --dsn postgres://u:p@h:5432/rootkit
+#   ./reset-password.sh -H 127.0.0.1 -P 5433 -U autopentest -W pass -d rootkit
 #   ./reset-password.sh -m docker                # docker deployment (reads POSTGRES_* from .env)
 #   ./reset-password.sh -m docker -c pg-container-name --exec docker
 #
@@ -72,7 +72,7 @@ done
 ARG_DBPASS="$DBPASS"
 
 # The server trims these (config.Path, config.PostgresDSN), but not the password.
-for var in ARTEX_CONFIG ARTEX_PG_DSN ARTEX_PG_HOST ARTEX_PG_PORT ARTEX_PG_USER ARTEX_PG_DBNAME ARTEX_PG_SSLMODE; do
+for var in ROOTKIT_CONFIG ROOTKIT_PG_DSN ROOTKIT_PG_HOST ROOTKIT_PG_PORT ROOTKIT_PG_USER ROOTKIT_PG_DBNAME ROOTKIT_PG_SSLMODE; do
   val="${!var:-}"
   val="${val#"${val%%[![:space:]]*}"}"; val="${val%"${val##*[![:space:]]}"}"
   [[ -n "${!var:-}" ]] && printf -v "$var" '%s' "$val"
@@ -189,12 +189,12 @@ split_dsn() {
 # The server assembles its DSN from these parts and ignores the config file when
 # any of them is set (config.PostgresDSN), so the script does the same.
 has_pg_env_parts() {
-  [[ -n "${ARTEX_PG_HOST:-}${ARTEX_PG_PORT:-}${ARTEX_PG_USER:-}${ARTEX_PG_PASSWORD:-}${ARTEX_PG_DBNAME:-}${ARTEX_PG_SSLMODE:-}" ]]
+  [[ -n "${ROOTKIT_PG_HOST:-}${ROOTKIT_PG_PORT:-}${ROOTKIT_PG_USER:-}${ROOTKIT_PG_PASSWORD:-}${ROOTKIT_PG_DBNAME:-}${ROOTKIT_PG_SSLMODE:-}" ]]
 }
 
 # ---- Auto-detect mode ---------------------------------------------------------
 if [[ -z "$MODE" ]]; then
-  if [[ -n "$DSN$HOST$USER$DBNAME$CONFIG" || -n "${ARTEX_PG_DSN:-}${ARTEX_CONFIG:-}" ]] || has_pg_env_parts || [[ -f config.json ]]; then
+  if [[ -n "$DSN$HOST$USER$DBNAME$CONFIG" || -n "${ROOTKIT_PG_DSN:-}${ROOTKIT_CONFIG:-}" ]] || has_pg_env_parts || [[ -f config.json ]]; then
     MODE="local"
   elif command -v docker >/dev/null 2>&1 && [[ -f docker-compose.yml ]]; then
     MODE="docker"
@@ -206,7 +206,7 @@ info "deployment mode: $MODE"
 
 # ---- Collect the new password -------------------------------------------------
 if [[ -z "$NEWPASS" ]]; then
-  read -r -s -p "Enter new password (username is fixed as ARTEX): " NEWPASS; echo >&2
+  read -r -s -p "Enter new password (username is fixed as RootKit): " NEWPASS; echo >&2
   [[ -n "$NEWPASS" ]] || die "password cannot be empty"
   read -r -s -p "Enter again to confirm: " NEWPASS2; echo >&2
   [[ "$NEWPASS" == "$NEWPASS2" ]] || die "the two entries do not match"
@@ -218,7 +218,7 @@ NEWPASS_CHARS=$(printf '%s' "$NEWPASS" | LC_ALL=C tr -d '\200-\277' | wc -c)
 (( NEWPASS_CHARS >= 12 )) || die "password must be at least 12 characters"
 
 # Hand the password to psql via environment variable (read with \getenv, never in argv/ps)
-export ARTEX_RESET_NEWPASS="$NEWPASS"
+export ROOTKIT_RESET_NEWPASS="$NEWPASS"
 
 # Generate bcrypt in-database and upsert the hash and the password version in one
 # transaction. The password is auto-escaped with :'newpw'. CREATE EXTENSION is
@@ -226,13 +226,13 @@ export ARTEX_RESET_NEWPASS="$NEWPASS"
 # here (see the hint in the run failure branch below).
 SQL=$(cat <<SQL
 \\set ON_ERROR_STOP on
-\\getenv newpw ARTEX_RESET_NEWPASS
+\\getenv newpw ROOTKIT_RESET_NEWPASS
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 BEGIN;
 INSERT INTO settings(key, value)
 VALUES ('$PASS_KEY', crypt(:'newpw', gen_salt('bf', $BCRYPT_COST)))
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();
--- Login reads the password from the ARTEX row of users (#790): move the hash
+-- Login reads the password from the RootKit row of users (#790): move the hash
 -- there. On a database without the users table yet (before migration 0029)
 -- the setting stays; the server moves it at its next start. The row is
 -- written before the version, in the order the server locks them.
@@ -241,9 +241,9 @@ BEGIN
   IF to_regclass('users') IS NOT NULL THEN
     UPDATE users SET password_hash = s.value, updated_at = now()
     FROM settings s
-    WHERE s.key = '$PASS_KEY' AND lower(users.username) = 'artex';
+    WHERE s.key = '$PASS_KEY' AND lower(users.username) = 'rootkit';
     IF NOT FOUND THEN
-      RAISE EXCEPTION 'user ARTEX is missing from the users table';
+      RAISE EXCEPTION 'user RootKit is missing from the users table';
     END IF;
     DELETE FROM settings WHERE key = '$PASS_KEY';
   END IF;
@@ -260,7 +260,7 @@ BEGIN
   IF to_regclass('user_sessions') IS NOT NULL THEN
     UPDATE user_sessions SET revoked_at = now()
     WHERE revoked_at IS NULL
-      AND user_id IN (SELECT id FROM users WHERE lower(username) = 'artex');
+      AND user_id IN (SELECT id FROM users WHERE lower(username) = 'rootkit');
   END IF;
 END
 \$\$;
@@ -270,17 +270,17 @@ SQL
 
 # ---- Execute ------------------------------------------------------------------
 if [[ "$MODE" == "local" ]]; then
-  # Connection info priority: command line > --dsn/$ARTEX_PG_DSN > $ARTEX_PG_* > config.json
+  # Connection info priority: command line > --dsn/$ROOTKIT_PG_DSN > $ROOTKIT_PG_* > config.json
   if [[ -z "$DSN" && -z "$HOST$USER$DBNAME" ]]; then
-    [[ -n "${ARTEX_PG_DSN:-}" ]] && DSN="$ARTEX_PG_DSN"
+    [[ -n "${ROOTKIT_PG_DSN:-}" ]] && DSN="$ROOTKIT_PG_DSN"
   fi
   if [[ -z "$DSN" && -z "$HOST$USER$DBNAME" ]] && has_pg_env_parts; then
-    info "reading database config from the ARTEX_PG_* environment variables"
-    HOST="${ARTEX_PG_HOST:-}"; USER="${ARTEX_PG_USER:-}"; DBNAME="${ARTEX_PG_DBNAME:-}"
-    PORT="${PORT:-${ARTEX_PG_PORT:-}}"; SSLMODE="${SSLMODE:-${ARTEX_PG_SSLMODE:-}}"
-    DBPASS="${DBPASS:-${ARTEX_PG_PASSWORD:-}}"
+    info "reading database config from the ROOTKIT_PG_* environment variables"
+    HOST="${ROOTKIT_PG_HOST:-}"; USER="${ROOTKIT_PG_USER:-}"; DBNAME="${ROOTKIT_PG_DBNAME:-}"
+    PORT="${PORT:-${ROOTKIT_PG_PORT:-}}"; SSLMODE="${SSLMODE:-${ROOTKIT_PG_SSLMODE:-}}"
+    DBPASS="${DBPASS:-${ROOTKIT_PG_PASSWORD:-}}"
   elif [[ -z "$DSN" && -z "$HOST$USER$DBNAME" ]]; then
-    cfg="${CONFIG:-${ARTEX_CONFIG:-config.json}}"
+    cfg="${CONFIG:-${ROOTKIT_CONFIG:-config.json}}"
     if [[ -f "$cfg" ]]; then
       info "reading database config from $cfg"
       apply_config_fields < <(read_config_json "$cfg")
@@ -303,13 +303,13 @@ if [[ "$MODE" == "local" ]]; then
     if [[ -n "$HOST$USER$DBNAME" ]] || has_pg_env_parts; then
       if [[ -z "$USER" ]]; then
         # With no user the server's URL has no user info either, so it drops the
-        # ARTEX_PG_*/config password and pgx keeps the inherited PGPASSWORD.
+        # ROOTKIT_PG_*/config password and pgx keeps the inherited PGPASSWORD.
         USER="${PGUSER:-}"; DBPASS="$ARG_DBPASS"
       fi
       DBNAME="${DBNAME:-${PGDATABASE:-}}"
     fi
-    [[ -n "$USER"   ]] || die "missing database user (-U, ARTEX_PG_USER or PGUSER) or a valid config.json/DSN"
-    [[ -n "$DBNAME" ]] || die "missing database name (-d, ARTEX_PG_DBNAME or PGDATABASE) or a valid config.json/DSN"
+    [[ -n "$USER"   ]] || die "missing database user (-U, ROOTKIT_PG_USER or PGUSER) or a valid config.json/DSN"
+    [[ -n "$DBNAME" ]] || die "missing database name (-d, ROOTKIT_PG_DBNAME or PGDATABASE) or a valid config.json/DSN"
     HOST="${HOST:-127.0.0.1}"; PORT="${PORT:-5432}"; SSLMODE="${SSLMODE:-disable}"
     HOST="${HOST#[}"; HOST="${HOST%]}"
     PSQL_ARGS=(-h "$HOST" -p "$PORT" -U "$USER")
@@ -323,7 +323,7 @@ if [[ "$MODE" == "local" ]]; then
 
   info "target database: $target"
   if [[ "$ASSUME_YES" -ne 1 ]]; then
-    read -r -p "Reset the ARTEX password in this database? [y/N] " ans
+    read -r -p "Reset the RootKit password in this database? [y/N] " ans
     [[ "$ans" == "y" || "$ans" == "Y" ]] || die "cancelled"
   fi
 
@@ -364,13 +364,13 @@ else
     detect_compose || die "--exec compose was specified, but neither 'docker compose' nor standalone 'docker-compose' v2 was detected"
   fi
 
-  # psql credentials inside the container: command line first, then POSTGRES_* from .env, then compose defaults (artex)
+  # psql credentials inside the container: command line first, then POSTGRES_* from .env, then compose defaults (rootkit)
   if [[ -f .env ]]; then
     # shellcheck disable=SC1091
     set -a; . ./.env; set +a
   fi
-  DUSER="${USER:-${POSTGRES_USER:-artex}}"
-  DNAME="${DBNAME:-${POSTGRES_DB:-artex}}"
+  DUSER="${USER:-${POSTGRES_USER:-rootkit}}"
+  DNAME="${DBNAME:-${POSTGRES_DB:-rootkit}}"
   [[ -n "$DBPASS" ]] && export PGPASSWORD="$DBPASS"
   [[ -z "${PGPASSWORD:-}" && -n "${POSTGRES_PASSWORD:-}" ]] && export PGPASSWORD="$POSTGRES_PASSWORD"
   # Like in local mode, PGDATABASE keeps a name holding "=" a plain name.
@@ -378,17 +378,17 @@ else
 
   info "target: psql -U $DUSER -d $DNAME inside container $CONTAINER (exec=$EXEC_KIND)"
   if [[ "$ASSUME_YES" -ne 1 ]]; then
-    read -r -p "Reset the ARTEX password in this container database? [y/N] " ans
+    read -r -p "Reset the RootKit password in this container database? [y/N] " ans
     [[ "$ans" == "y" || "$ans" == "Y" ]] || die "cancelled"
   fi
 
   # -e with a name only (no value) → inherited from the current environment, so the password never appears in the docker command argv.
   declare -a EXEC_CMD
   if [[ "$EXEC_KIND" == "compose" ]]; then
-    EXEC_CMD=("${COMPOSE_CMD[@]}" exec -T -e ARTEX_RESET_NEWPASS -e PGPASSWORD -e PGDATABASE "$CONTAINER"
+    EXEC_CMD=("${COMPOSE_CMD[@]}" exec -T -e ROOTKIT_RESET_NEWPASS -e PGPASSWORD -e PGDATABASE "$CONTAINER"
               psql -U "$DUSER" -v ON_ERROR_STOP=1 -q)
   else
-    EXEC_CMD=(docker exec -i -e ARTEX_RESET_NEWPASS -e PGPASSWORD -e PGDATABASE "$CONTAINER"
+    EXEC_CMD=(docker exec -i -e ROOTKIT_RESET_NEWPASS -e PGPASSWORD -e PGDATABASE "$CONTAINER"
               psql -U "$DUSER" -v ON_ERROR_STOP=1 -q)
   fi
 
@@ -397,5 +397,5 @@ else
   fi
 fi
 
-unset ARTEX_RESET_NEWPASS
-echo "✓ ARTEX admin password has been reset. Restart ARTEX, then log in with username ARTEX and the new password. Sessions from before the restart stop working."
+unset ROOTKIT_RESET_NEWPASS
+echo "✓ RootKit admin password has been reset. Restart RootKit, then log in with username RootKit and the new password. Sessions from before the restart stop working."

@@ -27,7 +27,7 @@ import (
 
 func TestValidateEnvRejectsForbiddenPatternsAndOversizedValues(t *testing.T) {
 	forbidden := []string{
-		"ARTEX_PG_DSN", "ARTEX_RUNNER_TOKEN", "artex_secret",
+		"ROOTKIT_PG_DSN", "ROOTKIT_RUNNER_TOKEN", "rootkit_secret",
 		"OPENAI_API_KEY", "JWT_KEY", "AUTH_TOKEN", "DB_PASSWORD", "CLIENT_SECRET",
 		"PGHOST", "PGPASSWORD", "PGUSER",
 		"AWS_ACCESS_KEY_ID", "GCP_PROJECT", "AZURE_CLIENT_ID",
@@ -236,7 +236,7 @@ func TestEgressPolicyAndProxyAllowDenyAndDNSPinning(t *testing.T) {
 		"192.168.1.1",
 		"evil.example",
 		"rebind.allowed.example",    // DNS rebinding to IMDS denied!
-		"ipv6-imds.allowed.example", // IPv6 IMDS denied unless in ARTEX_SCOPE_CIDRS!
+		"ipv6-imds.allowed.example", // IPv6 IMDS denied unless in ROOTKIT_SCOPE_CIDRS!
 	}
 	for _, h := range deniedHosts {
 		if _, err := polStrict.ResolveAndCheck(context.Background(), h); err == nil {
@@ -362,7 +362,7 @@ type composeProject struct {
 	} `json:"services"`
 }
 
-// composeRendered renders the sandbox overlay with any ARTEX_DOCKER_SOCK from
+// composeRendered renders the sandbox overlay with any ROOTKIT_DOCKER_SOCK from
 // the host environment removed, then appends extra env entries.
 func composeRendered(t *testing.T, extra ...string) composeProject {
 	t.Helper()
@@ -377,13 +377,13 @@ func renderComposeFiles(t *testing.T, files []string, extra ...string) composePr
 	env := make([]string, 0, len(os.Environ())+3)
 	for _, kv := range os.Environ() {
 		// The fixture decides these, never the caller's shell: a developer with
-		// ARTEX_LANDLOCK=off exported must still see the rendered default.
-		if strings.HasPrefix(kv, "ARTEX_DOCKER_SOCK=") || strings.HasPrefix(kv, EnvLandlockMode+"=") {
+		// ROOTKIT_LANDLOCK=off exported must still see the rendered default.
+		if strings.HasPrefix(kv, "ROOTKIT_DOCKER_SOCK=") || strings.HasPrefix(kv, EnvLandlockMode+"=") {
 			continue
 		}
 		env = append(env, kv)
 	}
-	env = append(env, "POSTGRES_PASSWORD=test", "ARTEX_RUNNER_TOKEN=testtoken", "ARTEX_JEPA_TOKEN=test-token")
+	env = append(env, "POSTGRES_PASSWORD=test", "ROOTKIT_RUNNER_TOKEN=testtoken", "ROOTKIT_JEPA_TOKEN=test-token")
 	env = append(env, extra...)
 	// --env-file /dev/null: Compose would otherwise also read the checkout's
 	// .env, which would make the rendered fixture depend on the developer's file.
@@ -405,14 +405,14 @@ func renderComposeFiles(t *testing.T, files []string, extra ...string) composePr
 	return cfg
 }
 
-// assertRunnerSocket pins the engine-socket boundary: only artex-runner mounts
+// assertRunnerSocket pins the engine-socket boundary: only rootkit-runner mounts
 // it, the host side is wantSource, and the in-container path stays fixed so the
 // runner always dials one known socket regardless of the host engine (#742).
 func assertRunnerSocket(t *testing.T, cfg composeProject, wantSource string) {
 	t.Helper()
-	runner, ok := cfg.Services["artex-runner"]
+	runner, ok := cfg.Services["rootkit-runner"]
 	if !ok {
-		t.Fatal("compose has no artex-runner service")
+		t.Fatal("compose has no rootkit-runner service")
 	}
 	for name, svc := range cfg.Services {
 		var mounts []string
@@ -423,7 +423,7 @@ func assertRunnerSocket(t *testing.T, cfg composeProject, wantSource string) {
 				mounts = append(mounts, src+" -> "+tgt)
 			}
 		}
-		if name != "artex-runner" {
+		if name != "rootkit-runner" {
 			if len(mounts) != 0 {
 				t.Fatalf("service %s must never mount an engine socket, got %v", name, mounts)
 			}
@@ -431,11 +431,11 @@ func assertRunnerSocket(t *testing.T, cfg composeProject, wantSource string) {
 		}
 		want := wantSource + " -> /var/run/docker.sock"
 		if len(mounts) != 1 || mounts[0] != want {
-			t.Fatalf("artex-runner engine socket mount = %v, want exactly %q", mounts, want)
+			t.Fatalf("rootkit-runner engine socket mount = %v, want exactly %q", mounts, want)
 		}
 	}
 	if got := runner.Environment["DOCKER_SOCK"]; got != "/var/run/docker.sock" {
-		t.Fatalf("artex-runner DOCKER_SOCK = %q, want /var/run/docker.sock", got)
+		t.Fatalf("rootkit-runner DOCKER_SOCK = %q, want /var/run/docker.sock", got)
 	}
 }
 
@@ -445,24 +445,24 @@ func TestComposeSandboxConfigBoundary(t *testing.T) {
 	if !ok || !rn.Internal {
 		t.Fatalf("runner-net must be internal: true, got %+v", cfg.Networks)
 	}
-	artexSvc := cfg.Services["artex"]
-	if artexSvc.Environment["ARTEX_SANDBOX"] != "required" {
-		t.Fatalf("artex ARTEX_SANDBOX = %q, want required", artexSvc.Environment["ARTEX_SANDBOX"])
+	rootkitSvc := cfg.Services["rootkit"]
+	if rootkitSvc.Environment["ROOTKIT_SANDBOX"] != "required" {
+		t.Fatalf("rootkit ROOTKIT_SANDBOX = %q, want required", rootkitSvc.Environment["ROOTKIT_SANDBOX"])
 	}
-	runnerSvc := cfg.Services["artex-runner"]
+	runnerSvc := cfg.Services["rootkit-runner"]
 	if _, hasRunnerNet := runnerSvc.Networks["runner-net"]; len(runnerSvc.Networks) != 1 || !hasRunnerNet {
-		t.Fatalf("artex-runner must attach ONLY to runner-net, got %+v", runnerSvc.Networks)
+		t.Fatalf("rootkit-runner must attach ONLY to runner-net, got %+v", runnerSvc.Networks)
 	}
 	// The filesystem policy must reach the runner: unset means enforce in code,
 	// but compose has to forward the operator's opt-out for it to work at all.
 	if got := runnerSvc.Environment[EnvLandlockMode]; got != LandlockEnforce {
-		t.Fatalf("artex-runner %s = %q, want %s", EnvLandlockMode, got, LandlockEnforce)
+		t.Fatalf("rootkit-runner %s = %q, want %s", EnvLandlockMode, got, LandlockEnforce)
 	}
 	// And the other direction: an operator's value is forwarded, not overridden.
 	for _, mode := range []string{LandlockOff, LandlockRequired} {
 		rendered := composeRendered(t, EnvLandlockMode+"="+mode)
-		if got := rendered.Services["artex-runner"].Environment[EnvLandlockMode]; got != mode {
-			t.Fatalf("artex-runner %s = %q with %s=%s", EnvLandlockMode, got, EnvLandlockMode, mode)
+		if got := rendered.Services["rootkit-runner"].Environment[EnvLandlockMode]; got != mode {
+			t.Fatalf("rootkit-runner %s = %q with %s=%s", EnvLandlockMode, got, EnvLandlockMode, mode)
 		}
 	}
 	assertRunnerSocket(t, cfg, "/var/run/docker.sock")
@@ -477,15 +477,15 @@ func TestComposeDocumentedOverlaysRender(t *testing.T) {
 		files   []string
 		service string
 	}{
-		{"base", []string{"../docker-compose.yml"}, "artex"},
-		{"desktop", []string{"../docker-compose.yml", "../docker-compose.desktop.yml"}, "artex"},
-		{"ghcr-desktop", []string{"../docker-compose.ghcr.yml", "../docker-compose.desktop.yml"}, "artex"},
-		{"orbstack", []string{"../docker-compose.yml", "../docker-compose.desktop.yml", "../docker-compose.orbstack.yml"}, "artex-data-init"},
+		{"base", []string{"../docker-compose.yml"}, "rootkit"},
+		{"desktop", []string{"../docker-compose.yml", "../docker-compose.desktop.yml"}, "rootkit"},
+		{"ghcr-desktop", []string{"../docker-compose.ghcr.yml", "../docker-compose.desktop.yml"}, "rootkit"},
+		{"orbstack", []string{"../docker-compose.yml", "../docker-compose.desktop.yml", "../docker-compose.orbstack.yml"}, "rootkit-data-init"},
 		{"egress", []string{"../docker-compose.yml", "../docker-compose.egress.yml"}, "egress-guard"},
 		{"ghidra", []string{"../docker-compose.yml", "../docker-compose.ghidra.yml"}, "ghidra"},
 		{"jepa", []string{"../docker-compose.yml", "../docker-compose.jepa.yml"}, "jepa"},
 		{"ghcr-jepa", []string{"../docker-compose.ghcr.yml", "../docker-compose.jepa.yml"}, "jepa"},
-		{"selinux", []string{"../docker-compose.yml", "../docker-compose.selinux.yml"}, "artex"},
+		{"selinux", []string{"../docker-compose.yml", "../docker-compose.selinux.yml"}, "rootkit"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -498,8 +498,8 @@ func TestComposeDocumentedOverlaysRender(t *testing.T) {
 }
 
 func TestGHCRComposeLandlockSettings(t *testing.T) {
-	cfg := renderComposeFiles(t, []string{"../docker-compose.ghcr.yml"}, "ARTEX_LANDLOCK=required")
-	if got := cfg.Services["artex-runner"].Environment["ARTEX_LANDLOCK"]; got != "required" {
+	cfg := renderComposeFiles(t, []string{"../docker-compose.ghcr.yml"}, "ROOTKIT_LANDLOCK=required")
+	if got := cfg.Services["rootkit-runner"].Environment["ROOTKIT_LANDLOCK"]; got != "required" {
 		t.Fatalf("GHCR runner mode = %q, want required", got)
 	}
 }
@@ -517,8 +517,8 @@ func TestComposeLandlockSettings(t *testing.T) {
 		if err := yaml.Unmarshal(raw, &project); err != nil {
 			t.Fatalf("%s: %v", file, err)
 		}
-		const want = "${ARTEX_LANDLOCK:-enforce}"
-		if got := project.Services["artex-runner"].Environment[EnvLandlockMode]; got != want {
+		const want = "${ROOTKIT_LANDLOCK:-enforce}"
+		if got := project.Services["rootkit-runner"].Environment[EnvLandlockMode]; got != want {
 			t.Errorf("%s: %s = %q, want %q", file, EnvLandlockMode, got, want)
 		}
 	}
@@ -526,11 +526,11 @@ func TestComposeLandlockSettings(t *testing.T) {
 
 func TestComposeCostBudgetEnvForwarding(t *testing.T) {
 	wantVars := []string{
-		"ARTEX_TASK_BUDGET_COST",
-		"ARTEX_TASK_BUDGET_USD",
-		"ARTEX_INTENT_BUDGET_COST",
-		"ARTEX_INTENT_BUDGET_USD",
-		"ARTEX_BUDGET_CACHE_FACTOR",
+		"ROOTKIT_TASK_BUDGET_COST",
+		"ROOTKIT_TASK_BUDGET_USD",
+		"ROOTKIT_INTENT_BUDGET_COST",
+		"ROOTKIT_INTENT_BUDGET_USD",
+		"ROOTKIT_BUDGET_CACHE_FACTOR",
 	}
 	for _, file := range []string{"docker-compose.yml", "docker-compose.ghcr.yml"} {
 		raw, err := os.ReadFile("../" + file)
@@ -543,26 +543,26 @@ func TestComposeCostBudgetEnvForwarding(t *testing.T) {
 		if err := yaml.Unmarshal(raw, &project); err != nil {
 			t.Fatalf("%s: %v", file, err)
 		}
-		env := project.Services["artex"].Environment
+		env := project.Services["rootkit"].Environment
 		for _, k := range wantVars {
 			want := "${" + k + ":-}"
 			if got := env[k]; got != want {
-				t.Errorf("%s: artex environment %s = %q, want %q", file, k, got, want)
+				t.Errorf("%s: rootkit environment %s = %q, want %q", file, k, got, want)
 			}
 		}
 	}
 }
 
 // TestComposeRunnerSocketIsConfigurable covers the rootless Podman case (#742):
-// the host side follows ARTEX_DOCKER_SOCK while the in-container path does not.
+// the host side follows ROOTKIT_DOCKER_SOCK while the in-container path does not.
 func TestComposeRunnerSocketIsConfigurable(t *testing.T) {
 	const sock = "/run/user/1000/podman/podman.sock"
-	cfg := composeRendered(t, "ARTEX_DOCKER_SOCK="+sock)
+	cfg := composeRendered(t, "ROOTKIT_DOCKER_SOCK="+sock)
 	assertRunnerSocket(t, cfg, sock)
 }
 
 // TestDockerBackendRejectsUnsafeExistingNetwork verifies ensureNetwork fails
-// closed if a pre-existing artex-task-<id> network is not internal=true or
+// closed if a pre-existing rootkit-task-<id> network is not internal=true or
 // lacks runner-owned labels.
 func TestDockerBackendRejectsUnsafeExistingNetwork(t *testing.T) {
 	cases := []struct {
@@ -607,7 +607,7 @@ func TestDockerBackendRejectsUnsafeExistingNetwork(t *testing.T) {
 			srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/networks/") {
 					_ = json.NewEncoder(w).Encode(map[string]any{
-						"Name":     "artex-task-t1",
+						"Name":     "rootkit-task-t1",
 						"Internal": tc.internal,
 						"Driver":   "bridge", "Options": fakeIsolatedBridgeOptions(), "Labels": tc.labels,
 					})
@@ -622,7 +622,7 @@ func TestDockerBackendRejectsUnsafeExistingNetwork(t *testing.T) {
 			})
 
 			b := NewDockerBackend(DockerConfig{SocketPath: sock})
-			err = b.ensureNetwork(context.Background(), "artex-task-t1", true, "t1")
+			err = b.ensureNetwork(context.Background(), "rootkit-task-t1", true, "t1")
 			if tc.wantErr && err == nil {
 				t.Fatalf("expected error for %s, got nil", tc.name)
 			}
@@ -646,7 +646,7 @@ func TestDockerBackendRecreatesDeadWorker(t *testing.T) {
 	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := r.URL.Path
 		switch {
-		case r.Method == http.MethodGet && strings.HasPrefix(p, "/networks/artex-task-"):
+		case r.Method == http.MethodGet && strings.HasPrefix(p, "/networks/rootkit-task-"):
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"Internal": true,
 				"Driver":   "bridge", "Options": fakeIsolatedBridgeOptions(), "Labels": map[string]string{LabelManagedBy: ManagedByRunner, LabelTask: "tdead"},
@@ -662,7 +662,7 @@ func TestDockerBackendRecreatesDeadWorker(t *testing.T) {
 			w.WriteHeader(http.StatusNoContent)
 		case r.Method == http.MethodPost && p == "/containers/create":
 			name := r.URL.Query().Get("name")
-			if strings.HasPrefix(name, "artex-worker-") {
+			if strings.HasPrefix(name, "rootkit-worker-") {
 				n := workerCreates.Add(1)
 				_ = json.NewEncoder(w).Encode(map[string]string{"Id": fmt.Sprintf("fresh-worker-%d", n)})
 				return
@@ -691,7 +691,7 @@ func TestDockerBackendRecreatesDeadWorker(t *testing.T) {
 		taskID:    "tdead",
 		workerID:  "dead-worker",
 		proxyID:   "live-proxy",
-		netName:   "artex-task-tdead",
+		netName:   "rootkit-task-tdead",
 		scopeHash: scopeFingerprint(nil, nil, nil),
 	}
 
@@ -724,9 +724,9 @@ func TestDockerBackendWorkerPythonBytecodeEnv(t *testing.T) {
 		case r.Method == http.MethodGet && p == "/networks":
 			_ = json.NewEncoder(w).Encode([]map[string]any{
 				{"Name": "egress-net", "Driver": "bridge", "IPAM": map[string]any{"Config": []map[string]string{{"Subnet": "172.30.0.0/24", "Gateway": "172.30.0.1"}}}},
-				{"Name": "artex-task-tpy", "Driver": "bridge", "IPAM": map[string]any{"Config": []map[string]string{{"Subnet": "172.31.0.0/24", "Gateway": "172.31.0.1"}}}},
+				{"Name": "rootkit-task-tpy", "Driver": "bridge", "IPAM": map[string]any{"Config": []map[string]string{{"Subnet": "172.31.0.0/24", "Gateway": "172.31.0.1"}}}},
 			})
-		case r.Method == http.MethodGet && strings.HasPrefix(p, "/networks/artex-task-"):
+		case r.Method == http.MethodGet && strings.HasPrefix(p, "/networks/rootkit-task-"):
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"Internal": true,
 				"Driver":   "bridge", "Options": fakeIsolatedBridgeOptions(), "Labels": map[string]string{LabelManagedBy: ManagedByRunner, LabelTask: "tpy"},
@@ -734,7 +734,7 @@ func TestDockerBackendWorkerPythonBytecodeEnv(t *testing.T) {
 		case r.Method == http.MethodGet && strings.HasPrefix(p, "/networks/"):
 			_ = json.NewEncoder(w).Encode(map[string]any{"Internal": false, "Labels": map[string]string{}})
 		case r.Method == http.MethodPost && p == "/containers/create":
-			if strings.HasPrefix(r.URL.Query().Get("name"), "artex-worker-") {
+			if strings.HasPrefix(r.URL.Query().Get("name"), "rootkit-worker-") {
 				var spec struct {
 					Env        []string
 					HostConfig struct{ Tmpfs map[string]string }
@@ -780,7 +780,7 @@ func TestDockerBackendWorkerPythonBytecodeEnv(t *testing.T) {
 	tmpfs := workerTmpfs
 	mu.Unlock()
 	for _, want := range []string{
-		"PYTHONPYCACHEPREFIX=/usr/local/lib/artex-pycache",
+		"PYTHONPYCACHEPREFIX=/usr/local/lib/rootkit-pycache",
 		"PYTHONDONTWRITEBYTECODE=1",
 		"PYTHONNOUSERSITE=1",
 	} {

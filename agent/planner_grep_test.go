@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/norma/llm"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/norma/llm"
+	actool "github.com/spandanison/norma/tool"
 )
 
 func TestPlannerDefaultToolsDescribeConfinedGrep(t *testing.T) {
@@ -85,8 +85,8 @@ func TestPlannerSearchNoticeFilteredReaders(t *testing.T) {
 }
 
 func TestPlannerGrepStoredPrompt(t *testing.T) {
-	t.Setenv("ARTEX_TOOL_RAG", "1")
-	t.Setenv("ARTEX_TOOL_RAG_TOPK", "1")
+	t.Setenv("ROOTKIT_TOOL_RAG", "1")
+	t.Setenv("ROOTKIT_TOOL_RAG_TOPK", "1")
 	d := testDB(t)
 	defer d.Close()
 	oldPrompt, oldResolve := PromptOverride(), ToolResolve()

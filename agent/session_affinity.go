@@ -17,9 +17,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Autumn-27/artex/llmpolicy"
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/transcript"
+	"github.com/spandanison/rootkit/llmpolicy"
+	"github.com/spandanison/norma/llm"
+	"github.com/spandanison/norma/transcript"
 	"github.com/google/uuid"
 )
 
@@ -91,7 +91,7 @@ func (t *affinityTransport) rotate(key, previous string) string {
 		}
 		delete(t.routes, oldest)
 	}
-	id := "artex-" + uuid.NewString()
+	id := "rootkit-" + uuid.NewString()
 	t.routes[key] = routeBinding{id, time.Now().Add(affinityIdleTTL)}
 	return id
 }

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/norma/llm"
 )
 
 // scriptedDreamer answers with the given texts in turn and keeps the requests.

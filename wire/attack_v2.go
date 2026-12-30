@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/jepa"
+	"github.com/spandanison/rootkit/jepa"
 )
 
 // RaceBucket groups race responses by (status, skeleton, header_fp,

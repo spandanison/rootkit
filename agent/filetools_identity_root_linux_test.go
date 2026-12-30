@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"testing"
 
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // The executor identity of the server's default (server.DefaultExecUID/GID).
@@ -36,7 +36,7 @@ func newFileIdentityFixture(t *testing.T) *fileIdentityFixture {
 	}
 	// Not t.TempDir(): the executor has to traverse the directory. TestMain made the
 	// temp directory 1777.
-	base, err := os.MkdirTemp("", "artex-fileid-")
+	base, err := os.MkdirTemp("", "rootkit-fileid-")
 	if err != nil {
 		t.Fatal(err)
 	}

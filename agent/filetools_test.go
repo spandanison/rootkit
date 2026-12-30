@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/spandanison/norma/tool"
 )
 
 const confinedSecret = "TOPSECRET-confined-tools"
@@ -358,7 +358,7 @@ func TestConfinedFileToolsRefusalNamesRelativePath(t *testing.T) {
 			t.Errorf("unexpected refusal text: %q", named)
 		}
 	}
-	for _, want := range []string{"outside the working directory", `relative path or "."`, "other intent directories", "../shared", "Treat saved output as read-only", "parent directory", "/workspace/.artex-mcp-output"} {
+	for _, want := range []string{"outside the working directory", `relative path or "."`, "other intent directories", "../shared", "Treat saved output as read-only", "parent directory", "/workspace/.rootkit-mcp-output"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("refusal %q missing %q", out, want)
 		}

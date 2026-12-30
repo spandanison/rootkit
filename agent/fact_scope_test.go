@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/db"
+	actool "github.com/spandanison/norma/tool"
 )
 
 func TestRecordFactObservationScopeRoundTripAndNormalization(t *testing.T) {
@@ -200,7 +200,7 @@ func TestRepairRecordFactSchemaPreservesObservationScope(t *testing.T) {
 	}
 }
 
-// Pure unit test (runs with or without ARTEX_PG_DSN) verifying handler-level
+// Pure unit test (runs with or without ROOTKIT_PG_DSN) verifying handler-level
 // case-sensitive key rejection, normalization, and unscoped-negative warnings.
 func TestObservationScopeDecodeNormalizeAndWarningNoDB(t *testing.T) {
 	if _, _, err := decodeRecordFactInput(json.RawMessage(`{"facts":[{"summary":"x","observation_scope":{"Actor":"anon"}}]}`)); err == nil {

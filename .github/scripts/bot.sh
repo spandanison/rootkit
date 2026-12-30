@@ -4,7 +4,7 @@
 #
 # Triggers (see bot.yml):
 #   - issue opened: exactly one triage comment per issue
-#   - comment that mentions @artex-bot outside quoted text and code: answers
+#   - comment that mentions @rootkit-bot outside quoted text and code: answers
 #     that comment (works in PR threads too, since issue_comment fires there)
 #   - pull request opened: one first-look review comment
 # The bot never posts an approving review and never replies to itself,
@@ -13,7 +13,7 @@ set -uo pipefail
 
 MAX_CHARS=8000
 FOOTER='---
-🤖 automated reply from the repo bot. A human maintainer reads everything. Ping me in any comment with `@artex-bot`.'
+🤖 automated reply from the repo bot. A human maintainer reads everything. Ping me in any comment with `@rootkit-bot`.'
 
 log() { echo "[bot] $*"; }
 
@@ -125,7 +125,7 @@ already_triaged() { # $1 = issue number
 # not asked it anything.
 #
 # The question is the whole comment, because the mention can come last ("where
-# is the proxy configured? cc @artex-bot"). A comment too long for the model's
+# is the proxy configured? cc @rootkit-bot"). A comment too long for the model's
 # input is cut down to half of it, which leaves the other half to the
 # repository summary: first its quoted lines and code blocks go, each run
 # leaving a one-line note, then the text farthest from the mention on either
@@ -226,7 +226,7 @@ case "$event_name" in
     title=$(jq -r '.issue.title' <<<"$ev")
     body=$(jq -r '.issue.body // ""' <<<"$ev")
     maintainer_opened=false
-    [ "$GITHUB_ACTOR" = "BaaRai" ] && maintainer_opened=true
+    [ "$GITHUB_ACTOR" = "spandanison" ] && maintainer_opened=true
     if [ "$maintainer_opened" = false ] && already_triaged "$number"; then log "issue #$number already triaged"; exit 0; fi
     [ "$maintainer_opened" = false ] && eyes "$number"
     answer=$(ask_model \

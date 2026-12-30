@@ -18,10 +18,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/internal/testnet"
-	"github.com/Autumn-27/artex/sandbox"
-	"github.com/Autumn-27/artex/traffic/rewrite"
+	"github.com/spandanison/rootkit/egress"
+	"github.com/spandanison/rootkit/internal/testnet"
+	"github.com/spandanison/rootkit/sandbox"
+	"github.com/spandanison/rootkit/traffic/rewrite"
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"
 )
 

@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/sandbox"
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/transcript"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/intercept"
+	"github.com/spandanison/rootkit/sandbox"
+	"github.com/spandanison/norma/llm"
+	"github.com/spandanison/norma/transcript"
 )
 
 func newSandboxRetestServer(t *testing.T) (*Server, int64, *stubSandboxClient) {

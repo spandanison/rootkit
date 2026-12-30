@@ -1,6 +1,6 @@
 -- Operator-approved extra directories for a task's worker filesystem policy.
--- The agent requests a path (source='agent'); artex-runner forwards only rows an
--- operator approved, which artex-exec-wrap enforces with Landlock.
+-- The agent requests a path (source='agent'); rootkit-runner forwards only rows an
+-- operator approved, which rootkit-exec-wrap enforces with Landlock.
 CREATE TABLE IF NOT EXISTS task_path_scope (
     id                  BIGSERIAL PRIMARY KEY,
     task_id             BIGINT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,

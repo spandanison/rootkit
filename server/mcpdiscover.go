@@ -6,11 +6,11 @@ import (
 	"log"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/mcphttp"
-	"github.com/Autumn-27/norma/mcp"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/mcphttp"
+	"github.com/spandanison/norma/mcp"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // mcpClient is the shared surface of a connected MCP server (stdio, Streamable HTTP,
@@ -46,7 +46,7 @@ func connectMCP(ctx context.Context, m *db.MCPServer, priv ExecPrivilege) (mcpCl
 }
 
 // sandboxBlocksStdioMCP reports whether this stdio MCP must not run on the
-// panel. In ARTEX_SANDBOX=required the panel never starts agent-controlled
+// panel. In ROOTKIT_SANDBOX=required the panel never starts agent-controlled
 // local processes: task stdio calls go to the runner; global discovery has no
 // task workspace and stays refused. HTTP and SSE are platform-owned transports and
 // keep their existing checks.
@@ -85,7 +85,7 @@ func connectLocalStdioMCP(ctx context.Context, m *db.MCPServer, priv ExecPrivile
 // names to mcp_tools_cache so the UI shows them without a live connection.
 func (s *Server) discoverAndCacheMCP(ctx context.Context, m *db.MCPServer) error {
 	if sandboxBlocksStdioMCP(m) {
-		return fmt.Errorf("stdio MCP servers are not started on the panel while ARTEX_SANDBOX=required; configure an administrator MCP runtime profile on the runner; discovery takes place in a task")
+		return fmt.Errorf("stdio MCP servers are not started on the panel while ROOTKIT_SANDBOX=required; configure an administrator MCP runtime profile on the runner; discovery takes place in a task")
 	}
 	cl, err := connectMCP(ctx, m, s.execPriv)
 	if err != nil {

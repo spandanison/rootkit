@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Autumn-27/norma/agentcore"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/norma/agentcore"
+	actool "github.com/spandanison/norma/tool"
 )
 
-// newSession builds every Norma session ARTEX runs. Norma's background-task
+// newSession builds every Norma session RootKit runs. Norma's background-task
 // tools (Monitor, TaskOutput, TaskStop, TaskList) start commands in the panel
 // process, outside the sandbox that Bash goes through, so no session gets them
 // while the sandbox is required. With the sandbox off, a session that has no

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/evidence"
 )
 
 func TestCoverageSurfaceMatchesRequests(t *testing.T) {

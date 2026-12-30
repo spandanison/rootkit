@@ -18,16 +18,16 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/server/perm"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/server/perm"
 )
 
-// principalFixture is a server with two users, ARTEX and alice, on the
+// principalFixture is a server with two users, RootKit and alice, on the
 // in-memory store or on PostgreSQL, and the store changes the table tests
 // need.
 type principalFixture struct {
 	s            *Server
-	artex, alice *db.User
+	rootkit, alice *db.User
 	expireRow    func(t *testing.T, jti string)
 	disable      func(t *testing.T, u *db.User)
 	breakStore   func(t *testing.T) (restore func())
@@ -37,8 +37,8 @@ func memPrincipalFixture(t *testing.T) *principalFixture {
 	store := newMemSessions()
 	s := &Server{jwtKey: []byte("0123456789abcdef0123456789abcdef"), sessions: store}
 	s.applyPasswordVersion(3)
-	f := &principalFixture{s: s, artex: artexUser(t, s), alice: store.addUser(t, "alice", "")}
-	s.sessCache.setLegacyUser(f.artex, false)
+	f := &principalFixture{s: s, rootkit: rootkitUser(t, s), alice: store.addUser(t, "alice", "")}
+	s.sessCache.setLegacyUser(f.rootkit, false)
 	f.expireRow = func(t *testing.T, jti string) {
 		store.mu.Lock()
 		defer store.mu.Unlock()
@@ -66,10 +66,10 @@ func pgPrincipalFixture(t *testing.T) *principalFixture {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _, _ = pg.Exec(`DELETE FROM users WHERE id=$1`, alice.ID) })
-	// The startup read of the password state, which also records the ARTEX
+	// The startup read of the password state, which also records the RootKit
 	// user that tokens from before session rows act for.
 	s.loadPasswordVersion()
-	f := &principalFixture{s: s, artex: artexUser(t, s), alice: alice}
+	f := &principalFixture{s: s, rootkit: rootkitUser(t, s), alice: alice}
 	f.expireRow = func(t *testing.T, jti string) {
 		if _, err := pg.Exec(`UPDATE user_sessions SET expires_at=now()-interval '1 second' WHERE id=$1`, jti); err != nil {
 			t.Fatal(err)
@@ -82,7 +82,7 @@ func pgPrincipalFixture(t *testing.T) *principalFixture {
 	}
 	// A closed pool: every session read fails with a real driver error.
 	f.breakStore = func(t *testing.T) func() {
-		closed, err := db.Open(strings.TrimSpace(os.Getenv("ARTEX_PG_DSN")))
+		closed, err := db.Open(strings.TrimSpace(os.Getenv("ROOTKIT_PG_DSN")))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -176,21 +176,21 @@ func runPrincipalTable(t *testing.T, f *principalFixture) {
 	valid := func(u *db.User) string {
 		return signed(t, key, claimsFor(u.Username, f.session(t, u, later), v, now, later))
 	}
-	artexTok, aliceTok := valid(f.artex), valid(f.alice)
+	rootkitTok, aliceTok := valid(f.rootkit), valid(f.alice)
 	legacyIat := legacyIssuedBefore.Add(-time.Minute)
-	legacy := signed(t, key, claimsFor(artexUsername, "", v, legacyIat, legacyIat.Add(jwtTTL)))
+	legacy := signed(t, key, claimsFor(rootkitUsername, "", v, legacyIat, legacyIat.Add(jwtTTL)))
 
-	revoked := valid(f.artex)
+	revoked := valid(f.rootkit)
 	parsed, _ := parseSessionJWT(revoked, key)
 	if _, err := s.sessionStore().RevokeSession(parsed.ID); err != nil {
 		t.Fatal(err)
 	}
-	expiredRow := f.session(t, f.artex, later)
+	expiredRow := f.session(t, f.rootkit, later)
 	f.expireRow(t, expiredRow)
-	artexRow, aliceRow := f.session(t, f.artex, later), f.session(t, f.alice, later)
-	noIat := claimsFor(artexUsername, f.session(t, f.artex, later), v, now, later)
+	rootkitRow, aliceRow := f.session(t, f.rootkit, later), f.session(t, f.alice, later)
+	noIat := claimsFor(rootkitUsername, f.session(t, f.rootkit, later), v, now, later)
 	noIat.IssuedAt = nil
-	none, err := jwt.NewWithClaims(jwt.SigningMethodNone, claimsFor(artexUsername, artexRow, v, now, later)).SignedString(jwt.UnsafeAllowNoneSignatureType)
+	none, err := jwt.NewWithClaims(jwt.SigningMethodNone, claimsFor(rootkitUsername, rootkitRow, v, now, later)).SignedString(jwt.UnsafeAllowNoneSignatureType)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -198,21 +198,21 @@ func runPrincipalTable(t *testing.T, f *principalFixture) {
 	unauthorized := []struct{ name, header string }{
 		{"no header", ""},
 		{"empty bearer", "Bearer "},
-		{"basic scheme", "Basic " + artexTok},
-		{"bearer without space", "Bearer" + artexTok},
+		{"basic scheme", "Basic " + rootkitTok},
+		{"bearer without space", "Bearer" + rootkitTok},
 		{"not a JWT", "Bearer not-a-token"},
 		{"three garbage parts", "Bearer a.b.c"},
-		{"cut signature", "Bearer " + artexTok[:len(artexTok)-4]},
-		{"other key", "Bearer " + signed(t, []byte("another-key-another-key-another-k"), claimsFor(artexUsername, artexRow, v, now, later))},
+		{"cut signature", "Bearer " + rootkitTok[:len(rootkitTok)-4]},
+		{"other key", "Bearer " + signed(t, []byte("another-key-another-key-another-k"), claimsFor(rootkitUsername, rootkitRow, v, now, later))},
 		{"alg none", "Bearer " + none},
-		{"token expired, row active", "Bearer " + signed(t, key, claimsFor(artexUsername, artexRow, v, now.Add(-2*time.Hour), now.Add(-time.Hour)))},
-		{"row expired, token not", "Bearer " + signed(t, key, claimsFor(artexUsername, expiredRow, v, now, later))},
+		{"token expired, row active", "Bearer " + signed(t, key, claimsFor(rootkitUsername, rootkitRow, v, now.Add(-2*time.Hour), now.Add(-time.Hour)))},
+		{"row expired, token not", "Bearer " + signed(t, key, claimsFor(rootkitUsername, expiredRow, v, now, later))},
 		{"revoked", "Bearer " + revoked},
-		{"no row", "Bearer " + signed(t, key, claimsFor(artexUsername, "no-such-session", v, now, later))},
-		{"ARTEX name on alice's row", "Bearer " + signed(t, key, claimsFor(artexUsername, aliceRow, v, now, later))},
-		{"alice's name on ARTEX's row", "Bearer " + signed(t, key, claimsFor(f.alice.Username, artexRow, v, now, later))},
-		{"name in other letter case", "Bearer " + signed(t, key, claimsFor(strings.ToLower(artexUsername), artexRow, v, now, later))},
-		{"old password version", "Bearer " + signed(t, key, claimsFor(artexUsername, artexRow, v+1, now, later))},
+		{"no row", "Bearer " + signed(t, key, claimsFor(rootkitUsername, "no-such-session", v, now, later))},
+		{"RootKit name on alice's row", "Bearer " + signed(t, key, claimsFor(rootkitUsername, aliceRow, v, now, later))},
+		{"alice's name on RootKit's row", "Bearer " + signed(t, key, claimsFor(f.alice.Username, rootkitRow, v, now, later))},
+		{"name in other letter case", "Bearer " + signed(t, key, claimsFor(strings.ToLower(rootkitUsername), rootkitRow, v, now, later))},
+		{"old password version", "Bearer " + signed(t, key, claimsFor(rootkitUsername, rootkitRow, v+1, now, later))},
 		{"no iat", "Bearer " + signed(t, key, noIat)},
 		{"legacy shape for alice", "Bearer " + signed(t, key, claimsFor(f.alice.Username, "", v, legacyIat, legacyIat.Add(jwtTTL)))},
 	}
@@ -227,9 +227,9 @@ func runPrincipalTable(t *testing.T, f *principalFixture) {
 		user      *db.User
 		method    AuthMethod
 	}{
-		{"ARTEX", artexTok, f.artex, AuthPassword},
+		{"RootKit", rootkitTok, f.rootkit, AuthPassword},
 		{"alice", aliceTok, f.alice, AuthPassword},
-		{"legacy token", legacy, f.artex, AuthLegacyToken},
+		{"legacy token", legacy, f.rootkit, AuthLegacyToken},
 	} {
 		w := getMe(s, "Bearer "+c.tok)
 		if w.Code != 200 {
@@ -251,15 +251,15 @@ func runPrincipalTable(t *testing.T, f *principalFixture) {
 	}
 
 	// auth.legacy_tokens_refused read with the password state refuses the
-	// legacy token while ARTEX is enabled; a token with a row still works.
-	s.sessCache.setLegacyUser(f.artex, true)
+	// legacy token while RootKit is enabled; a token with a row still works.
+	s.sessCache.setLegacyUser(f.rootkit, true)
 	if w := getMe(s, "Bearer "+legacy); w.Code != 401 {
 		t.Errorf("legacy token after refusal: status %d, want 401", w.Code)
 	}
-	if w := getMe(s, "Bearer "+artexTok); w.Code != 200 {
+	if w := getMe(s, "Bearer "+rootkitTok); w.Code != 200 {
 		t.Errorf("session token after legacy refusal: status %d, want 200", w.Code)
 	}
-	s.sessCache.setLegacyUser(f.artex, false)
+	s.sessCache.setLegacyUser(f.rootkit, false)
 
 	// A disabled user's session is refused once the cache is dropped, as
 	// code that disables users must do (sessionRecheck).
@@ -272,11 +272,11 @@ func runPrincipalTable(t *testing.T, f *principalFixture) {
 	// The store fails: 503, never 401, so the console stays signed in.
 	s.sessCache.revokedAll()
 	restore := f.breakStore(t)
-	if w := getMe(s, "Bearer "+artexTok); w.Code != 503 {
+	if w := getMe(s, "Bearer "+rootkitTok); w.Code != 503 {
 		t.Errorf("store error: status %d body=%s, want 503", w.Code, w.Body.String())
 	}
 	restore()
-	if w := getMe(s, "Bearer "+artexTok); w.Code != 200 {
+	if w := getMe(s, "Bearer "+rootkitTok); w.Code != 200 {
 		t.Errorf("store back: status %d, want 200", w.Code)
 	}
 }
@@ -290,7 +290,7 @@ func TestPrincipalNotSetByRequest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	artexTok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), f.artex, 3)
+	rootkitTok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), f.rootkit, 3)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -307,13 +307,13 @@ func TestPrincipalNotSetByRequest(t *testing.T) {
 	spoof := func(r *http.Request) {
 		for _, name := range []string{"X-User", "X-Username", "X-User-Id", "X-Forwarded-User", "X-Remote-User",
 			"Remote-User", "X-Auth-Request-User", "X-Auth-Request-Email", "X-Principal", "X-Webauth-User", "X-Forwarded-Email"} {
-			r.Header.Set(name, artexUsername)
+			r.Header.Set(name, rootkitUsername)
 		}
-		r.AddCookie(&http.Cookie{Name: "artex_token", Value: artexTok})
+		r.AddCookie(&http.Cookie{Name: "rootkit_token", Value: rootkitTok})
 		r.Header.Set("Content-Type", "application/json")
 	}
-	body := `{"id":1,"user_id":1,"username":"ARTEX","approver":"ARTEX","principal":{"UserID":1,"Username":"ARTEX"}}`
-	query := "?token=" + artexTok + "&access_token=" + artexTok + "&username=ARTEX&user_id=1"
+	body := `{"id":1,"user_id":1,"username":"RootKit","approver":"RootKit","principal":{"UserID":1,"Username":"RootKit"}}`
+	query := "?token=" + rootkitTok + "&access_token=" + rootkitTok + "&username=RootKit&user_id=1"
 
 	for _, bearer := range []string{"", aliceTok} {
 		r := httptest.NewRequest("GET", "/api/me"+query, strings.NewReader(body))
@@ -370,7 +370,7 @@ func TestPrincipalPerRequestConcurrent(t *testing.T) {
 	s := f.s
 	h := s.Handler()
 	toks := map[int64]string{}
-	for _, u := range []*db.User{f.artex, f.alice} {
+	for _, u := range []*db.User{f.rootkit, f.alice} {
 		tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), u, 3)
 		if err != nil {
 			t.Fatal(err)
@@ -379,7 +379,7 @@ func TestPrincipalPerRequestConcurrent(t *testing.T) {
 	}
 	var wg sync.WaitGroup
 	for i := range 200 {
-		id := []int64{f.artex.ID, f.alice.ID}[i%2]
+		id := []int64{f.rootkit.ID, f.alice.ID}[i%2]
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -405,7 +405,7 @@ func TestPrincipalPerRequestConcurrent(t *testing.T) {
 func TestRequirePermDoesNotCheckAgain(t *testing.T) {
 	store := newMemSessions()
 	s := &Server{jwtKey: []byte("0123456789abcdef0123456789abcdef"), sessions: store}
-	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), artexUser(t, s), 0)
+	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), rootkitUser(t, s), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -432,8 +432,8 @@ func TestRequirePermDoesNotCheckAgain(t *testing.T) {
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, requestWithToken("GET", "/api/tasks", tok))
 	after, _ := store.counts()
-	if w.Code != 204 || who != artexUsername || after-gets != 1 {
-		t.Errorf("status %d approver %q session reads %d, want 204, %q and 1", w.Code, who, after-gets, artexUsername)
+	if w.Code != 204 || who != rootkitUsername || after-gets != 1 {
+		t.Errorf("status %d approver %q session reads %d, want 204, %q and 1", w.Code, who, after-gets, rootkitUsername)
 	}
 	// The next request reads the row again and gets 503, not 401.
 	store.onGet = nil
@@ -450,7 +450,7 @@ func TestRequirePermDoesNotCheckAgain(t *testing.T) {
 func TestRequirePermResolvesExemptPath(t *testing.T) {
 	store := newMemSessions()
 	s := &Server{jwtKey: []byte("0123456789abcdef0123456789abcdef"), sessions: store}
-	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), artexUser(t, s), 0)
+	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), rootkitUser(t, s), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -476,8 +476,8 @@ func TestRequirePermResolvesExemptPath(t *testing.T) {
 	if got := status("not-a-token"); got != 401 {
 		t.Errorf("bad token: status %d, want 401", got)
 	}
-	if got := status(tok); got != 204 || p.UserID != 1 || p.Username != artexUsername {
-		t.Errorf("good token: status %d principal %+v, want 204 and ARTEX", got, p)
+	if got := status(tok); got != 204 || p.UserID != 1 || p.Username != rootkitUsername {
+		t.Errorf("good token: status %d principal %+v, want 204 and RootKit", got, p)
 	}
 	s.sessCache.revokedAll()
 	store.err = errors.New("db down")
@@ -549,7 +549,7 @@ func TestStreamsNeedPrincipal(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = m.Close() })
 	s := &Server{m: m, ctx: t.Context(), jwtKey: []byte("0123456789abcdef0123456789abcdef"), sessions: newMemSessions()}
-	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), artexUser(t, s), 0)
+	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), rootkitUser(t, s), 0)
 	if err != nil {
 		t.Fatal(err)
 	}

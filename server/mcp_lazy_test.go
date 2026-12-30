@@ -18,14 +18,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/permission"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/norma/llm"
+	"github.com/spandanison/norma/permission"
+	actool "github.com/spandanison/norma/tool"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/mcphttp"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/mcphttp"
+	"github.com/spandanison/rootkit/sandbox"
 )
 
 // gatedMCP is a local MCP server over HTTP that counts what it is asked for.

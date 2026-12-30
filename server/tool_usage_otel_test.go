@@ -7,18 +7,18 @@ import (
 	"strings"
 	"testing"
 
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/spandanison/norma/tool"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/telemetry"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/telemetry"
 )
 
-// captureToolSpans makes an in-memory exporter ARTEX's tracer provider for
+// captureToolSpans makes an in-memory exporter RootKit's tracer provider for
 // the test and turns content capture off unless the test turns it on.
 func captureToolSpans(t *testing.T) *tracetest.InMemoryExporter {
 	t.Helper()
@@ -86,8 +86,8 @@ func TestMeterToolEmitsExecuteToolSpan(t *testing.T) {
 		"gen_ai.tool.type":      "function",
 		"gen_ai.tool.call.id":   "call-1",
 		"gen_ai.agent.name":     "worker",
-		"artex.task.id":         "42",
-		"artex.intent.id":       "9",
+		"rootkit.task.id":         "42",
+		"rootkit.intent.id":       "9",
 	}
 	for k, v := range want {
 		if got := attrs[k].AsString(); got != v {
@@ -226,8 +226,8 @@ func TestMeterToolSpanWithoutRecorder(t *testing.T) {
 	if _, ok := attrs["gen_ai.tool.call.id"]; ok {
 		t.Error("gen_ai.tool.call.id is set although the call has no ToolUseID")
 	}
-	if _, ok := attrs["artex.intent.id"]; ok {
-		t.Error("artex.intent.id is set although the run has no intent")
+	if _, ok := attrs["rootkit.intent.id"]; ok {
+		t.Error("rootkit.intent.id is set although the run has no intent")
 	}
 }
 

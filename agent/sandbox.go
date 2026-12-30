@@ -18,10 +18,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/landlock"
-	"github.com/Autumn-27/artex/sandbox"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/intercept"
+	"github.com/spandanison/rootkit/landlock"
+	"github.com/spandanison/rootkit/sandbox"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // SandboxRunner is the minimal execution interface the agent package needs from
@@ -177,7 +177,7 @@ func containerWorkdir(taskDir, workingDir string) string {
 }
 
 // ExecInSandbox runs argv inside the task's worker container via the configured runner.
-// In ARTEX_SANDBOX=required mode it fails closed (no local fallback) and notifies
+// In ROOTKIT_SANDBOX=required mode it fails closed (no local fallback) and notifies
 // OnUnavailable when the runner cannot be reached so the engine pauses the task.
 func ExecInSandbox(ctx context.Context, argv []string, workingDir string, timeoutMS int, env []string) (sandbox.ExecResponse, error) {
 	return execInSandbox(ctx, argv, workingDir, timeoutMS, env, true)
@@ -283,7 +283,7 @@ func (ex *SandboxExecutor) CaptureState() *sandbox.ExecCapture {
 }
 
 // sandboxBashTool wraps the SDK Bash tool so all Bash invocations route through
-// artex-runner when ARTEX_SANDBOX=required (CONTRACT.md §§3, 6).
+// rootkit-runner when ROOTKIT_SANDBOX=required (CONTRACT.md §§3, 6).
 type sandboxBashTool struct {
 	actool.CoreTool
 }
@@ -446,9 +446,9 @@ func sandboxExecError(tool string, err error, preempted *atomic.Bool) actool.Res
 		// Standalone chat agents carry no task sandbox context (#805): say so,
 		// name the supported workflow, and stop the model from retrying the tool
 		// (the retry loop only burns LLM turns).
-		return actool.Errorf("Error: " + tool + " cannot run here: this standalone conversation has no sandbox execution context, and ARTEX_SANDBOX=required allows no local fallback. Do not retry " + tool + " in this conversation; ask the operator to run this work as a task (or set ARTEX_SANDBOX=off).")
+		return actool.Errorf("Error: " + tool + " cannot run here: this standalone conversation has no sandbox execution context, and ROOTKIT_SANDBOX=required allows no local fallback. Do not retry " + tool + " in this conversation; ask the operator to run this work as a task (or set ROOTKIT_SANDBOX=off).")
 	}
-	return actool.Errorf(fmt.Sprintf("Error: sandbox execution failed (ARTEX_SANDBOX=required, no local fallback): %v", err))
+	return actool.Errorf(fmt.Sprintf("Error: sandbox execution failed (ROOTKIT_SANDBOX=required, no local fallback): %v", err))
 }
 
 func formatPreemptedSandboxExecResult(resp sandbox.ExecResponse, tc *actool.ToolContext) actool.Result {
@@ -544,7 +544,7 @@ func formatSandboxExecResult(resp sandbox.ExecResponse, tc *actool.ToolContext) 
 }
 
 // SandboxEgressPolicy is the task's sandbox.EgressPolicy for ctx, the one
-// WebFetch enforces in ARTEX_SANDBOX=required mode: the scope domains and CIDRs
+// WebFetch enforces in ROOTKIT_SANDBOX=required mode: the scope domains and CIDRs
 // of the run, or, when they do not parse or the run carries none, a policy that
 // allows nothing.
 func SandboxEgressPolicy(ctx context.Context) *sandbox.EgressPolicy {
@@ -608,7 +608,7 @@ var (
 
 // SetSandboxRecordingProxy registers the address of the panel's traffic
 // recording proxy (traffic.ProxyAddr, "http://127.0.0.1:8788" by default) and
-// its pin. In ARTEX_SANDBOX=required mode a panel tool that goes through this
+// its pin. In ROOTKIT_SANDBOX=required mode a panel tool that goes through this
 // proxy while capture is on dials it, not the target: the dial is a proxy hop,
 // and the sandbox dialer opens it for this exact host:port only. The proxy
 // would then resolve and dial the target itself, with no policy: the dialer
@@ -761,7 +761,7 @@ func proxyHostPort(raw string) string {
 }
 
 // SandboxScopeDialContext wraps baseDial so every TCP connection a panel tool
-// makes in ARTEX_SANDBOX=required mode validates and pins the target IP via the
+// makes in ROOTKIT_SANDBOX=required mode validates and pins the target IP via the
 // task's sandbox.EgressPolicy (blocking non-scope IPs, IMDS, loopback, RFC1918,
 // and IPv6). It sees each hop on a direct connection; through a proxy it only
 // sees the proxy, and sandboxRedirectCheck checks the hop. label names the tool

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/spandanison/norma/tool"
 )
 
 func makeTestJWT(header, payload map[string]any, sig string) string {

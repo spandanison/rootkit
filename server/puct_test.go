@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/jepa"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/jepa"
+	"github.com/spandanison/rootkit/traffic"
 )
 
 type puctLab struct {

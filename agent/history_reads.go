@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/db"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // Bounds of one batched read of the task's history. The byte bound stays below

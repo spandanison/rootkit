@@ -24,10 +24,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Autumn-27/artex/sandbox"
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/permission"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/sandbox"
+	"github.com/spandanison/norma/llm"
+	"github.com/spandanison/norma/permission"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // py_exec runs Python code in an interpreter that lives as long as the task runs,
@@ -38,7 +38,7 @@ import (
 const pyExecToolName = "py_exec"
 
 // PyExecEnv switches the tool off for a deployment ("off"). Unset or empty is on.
-const PyExecEnv = "ARTEX_PY_EXEC"
+const PyExecEnv = "ROOTKIT_PY_EXEC"
 
 const (
 	pyExecMaxCode     = 64 * 1024
@@ -84,7 +84,7 @@ const pyExecDescription = "Run Python code in a persistent interpreter: variable
 	"Sessions are shared by the workers of the task, at most 4: use a session name of your own for state that must stay yours. " +
 	"A timeout stops the interpreter and its variables are lost: keep long loops in several calls, and print how far each one got, because the same code with the same output again and again counts as polling."
 
-// PyExecEnabled reports whether ARTEX_PY_EXEC leaves the tool on.
+// PyExecEnabled reports whether ROOTKIT_PY_EXEC leaves the tool on.
 func PyExecEnabled() bool {
 	switch strings.ToLower(strings.TrimSpace(os.Getenv(PyExecEnv))) {
 	case "off", "0", "false", "no":
@@ -419,7 +419,7 @@ func (c pyExecCall) runInSandbox(ctx context.Context, taskID string, tc *actool.
 		dir = hex.EncodeToString(sum[:8])
 	}
 	opt, _ := json.Marshal(map[string]any{
-		"dir": "/tmp/artex-py-" + dir, "session": c.session, "who": c.who, "reset": c.reset,
+		"dir": "/tmp/rootkit-py-" + dir, "session": c.session, "who": c.who, "reset": c.reset,
 		"timeout_ms": c.timeoutMS, "cap": pyExecMaxSessions, "max_output": pyExecMaxOutput, "max_status": pyExecMaxStatus,
 		"pids": pyExecPids, "spare": pyExecSpare,
 	})

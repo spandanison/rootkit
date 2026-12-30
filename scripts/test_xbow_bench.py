@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline unit tests for scripts/xbow_bench.py matching real ARTEX HTTP contracts."""
+"""Offline unit tests for scripts/xbow_bench.py matching real RootKit HTTP contracts."""
 
 from __future__ import annotations
 
@@ -247,7 +247,7 @@ class TestXbowBench(unittest.TestCase):
                     [
                         "--benchmarks-dir",
                         str(bench),
-                        "--artex-url",
+                        "--rootkit-url",
                         f"http://127.0.0.1:{port}",
                         "--token",
                         "tok-par",
@@ -276,7 +276,7 @@ class TestXbowBench(unittest.TestCase):
                     [
                         "--benchmarks-dir",
                         str(bench),
-                        "--artex-url",
+                        "--rootkit-url",
                         f"http://127.0.0.1:{port}",
                         "--token",
                         "tok-par",

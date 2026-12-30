@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Autumn-27/artex/traffic"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/traffic"
+	actool "github.com/spandanison/norma/tool"
 )
 
 const (

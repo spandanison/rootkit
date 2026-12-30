@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // sharedFixture has the run directories of intents 1 and 2 and of the planner of

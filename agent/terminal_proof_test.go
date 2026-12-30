@@ -11,13 +11,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/norma/agentcore"
-	"github.com/Autumn-27/norma/compaction"
-	"github.com/Autumn-27/norma/harness"
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/permission"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/norma/agentcore"
+	"github.com/spandanison/norma/compaction"
+	"github.com/spandanison/norma/harness"
+	"github.com/spandanison/norma/llm"
+	"github.com/spandanison/norma/permission"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // These tests run the real harness loop with a scripted model and stub tools:

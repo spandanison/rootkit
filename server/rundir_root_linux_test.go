@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	pgdb "github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/spandanison/rootkit/agent"
+	pgdb "github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/sandbox"
 )
 
 // Root tests of the run-directory layout: no agent working directory is an ancestor
@@ -196,7 +196,7 @@ func TestRunDirSandboxWorkspaceWritableAsRoot(t *testing.T) {
 		return string(out), err
 	}
 
-	// The state artex-runner leaves when it starts the containers of the task.
+	// The state rootkit-runner leaves when it starts the containers of the task.
 	if err := os.Chown(task, sandbox.WorkerUID, sandbox.WorkerGID); err != nil {
 		t.Fatal(err)
 	}

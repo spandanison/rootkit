@@ -70,7 +70,7 @@ export default function LoginPage() {
     }
     dispatch({ type: "submitStarted" });
     try {
-      const { token } = await api.login("ARTEX", password);
+      const { token } = await api.login("RootKit", password);
       auth.setToken(token);
       window.location.replace("/chat");
     } catch {

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/spandanison/norma/tool"
 )
 
 var cutNotice = regexp.MustCompile(`\.\.\. \[line truncated: (\d+) bytes in total\. Read on with offset=(\d+) col_offset=(\d+)\]$`)

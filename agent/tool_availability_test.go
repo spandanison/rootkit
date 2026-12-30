@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/spandanison/rootkit/sandbox"
 )
 
 // ctxShellRunner is a SandboxRunner that hands the caller's context to fn so

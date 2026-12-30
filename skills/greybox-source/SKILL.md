@@ -1,12 +1,12 @@
 ---
 name: greybox-source
-description: "Deterministic grey-box web source surface extraction and coverage frontier seeding: inventory HTTP routes, auth hints, and bounded secret-redacted static sinks (sqli, rce, ssrf, path_traversal, deserialization, ssti, open_redirect, xss, hardcoded_secret) from an authorized target repository without executing application code, then seed ARTEX coverage frontier cells via ingest_source_surface."
+description: "Deterministic grey-box web source surface extraction and coverage frontier seeding: inventory HTTP routes, auth hints, and bounded secret-redacted static sinks (sqli, rce, ssrf, path_traversal, deserialization, ssti, open_redirect, xss, hardcoded_secret) from an authorized target repository without executing application code, then seed RootKit coverage frontier cells via ingest_source_surface."
 ---
 
 # greybox-source: offline web source surface extraction
 
 When source code for an authorized web target is present inside the worker
-workspace, extract a compact, deterministic `artex.source_surface.v1` JSON
+workspace, extract a compact, deterministic `rootkit.source_surface.v1` JSON
 document before reading files manually, then pass it to
 `ingest_source_surface`.
 
@@ -28,7 +28,7 @@ jq '{repo_name, languages, stats, routes_count: (.routes | length), sinks_count:
    one input:
    - `surface_json` (preferred when running in a worker container where the
      panel host cannot read sandbox files directly) or workspace-relative
-     `path` to consume the extracted `artex.source_surface.v1` JSON document.
+     `path` to consume the extracted `rootkit.source_surface.v1` JSON document.
    - Or, as an alternative to running the Python script and producing the JSON
      file, pass a workspace-relative `source_dir` when the source directory is
      directly accessible to the tool host (runs the Go extractor directly).
@@ -37,7 +37,7 @@ jq '{repo_name, languages, stats, routes_count: (.routes | length), sinks_count:
      `ingest_source_surface` never adds `task_scope` rows or expands scope.
    - Records one framed `source_surface` fact summarizing discovered routes,
      unprotected routes, and bounded redacted `file:line` sinks.
-   - In coverage mode, seeds `coverage_frontier` cells mapped to canonical ARTEX
+   - In coverage mode, seeds `coverage_frontier` cells mapped to canonical RootKit
      risk areas (`injection`, `ssrf`, `authn_authz`, `idor_bola`,
      `business_logic`, `misconfig`, `secrets_leakage`) with `source:<kind>`
      vectors for static sinks and route-level cells for endpoints, while

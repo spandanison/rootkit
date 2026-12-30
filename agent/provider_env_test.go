@@ -3,17 +3,17 @@ package agent
 import (
 	"testing"
 
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/norma/llm"
 )
 
-// ARTEX_LLM_PROVIDER is matched regardless of case and surrounding spaces. A
+// ROOTKIT_LLM_PROVIDER is matched regardless of case and surrounding spaces. A
 // miss used to fall through to anthropic: "Ollama" then sent ANTHROPIC_API_KEY
 // to the Ollama base URL.
 func TestFromEnvProviderIsCaseInsensitive(t *testing.T) {
 	t.Setenv("ANTHROPIC_API_KEY", "sk-ant-secret")
 	t.Setenv("OPENAI_API_KEY", "sk-oai")
-	t.Setenv("ARTEX_LLM_BASE_URL", "")
-	t.Setenv("ARTEX_LLM_MODEL", "")
+	t.Setenv("ROOTKIT_LLM_BASE_URL", "")
+	t.Setenv("ROOTKIT_LLM_MODEL", "")
 	for _, tc := range []struct {
 		env  string
 		want llm.Format
@@ -25,7 +25,7 @@ func TestFromEnvProviderIsCaseInsensitive(t *testing.T) {
 		{"OpenAI-Responses", llm.FormatOpenAIResponses, "sk-oai"},
 		{"Anthropic", llm.FormatAnthropic, "sk-ant-secret"},
 	} {
-		t.Setenv("ARTEX_LLM_PROVIDER", tc.env)
+		t.Setenv("ROOTKIT_LLM_PROVIDER", tc.env)
 		c, ok := FromEnv()
 		if !ok {
 			t.Fatalf("%q: FromEnv returned ok=false", tc.env)
@@ -41,9 +41,9 @@ func TestFromEnvProviderIsCaseInsensitive(t *testing.T) {
 // not by the environment path.
 func TestFromEnvOllamaBaseURLMatchesProfile(t *testing.T) {
 	const pasted = "http://127.0.0.1:11434/v1/chat/completions/"
-	t.Setenv("ARTEX_LLM_PROVIDER", "ollama")
-	t.Setenv("ARTEX_LLM_BASE_URL", pasted)
-	t.Setenv("ARTEX_LLM_MODEL", "")
+	t.Setenv("ROOTKIT_LLM_PROVIDER", "ollama")
+	t.Setenv("ROOTKIT_LLM_BASE_URL", pasted)
+	t.Setenv("ROOTKIT_LLM_MODEL", "")
 	c, ok := FromEnv()
 	if !ok {
 		t.Fatal("FromEnv returned ok=false")
@@ -83,16 +83,16 @@ func TestNormalizeOllamaBaseURL(t *testing.T) {
 }
 
 func TestBedrockGatewayEnvDoesNotInheritPublicProviderKey(t *testing.T) {
-	t.Setenv("ARTEX_LLM_PROVIDER", "bedrock-gateway")
-	t.Setenv("ARTEX_LLM_BASE_URL", "https://gateway.example.com/bedrock")
-	t.Setenv("ARTEX_LLM_MODEL", "test.model")
+	t.Setenv("ROOTKIT_LLM_PROVIDER", "bedrock-gateway")
+	t.Setenv("ROOTKIT_LLM_BASE_URL", "https://gateway.example.com/bedrock")
+	t.Setenv("ROOTKIT_LLM_MODEL", "test.model")
 	t.Setenv("ANTHROPIC_API_KEY", "unrelated-anthropic-key")
-	t.Setenv("ARTEX_LLM_API_KEY", "")
+	t.Setenv("ROOTKIT_LLM_API_KEY", "")
 	if _, ok := FromEnv(); ok {
 		t.Fatal("gateway inherited an unrelated key")
 	}
-	t.Setenv("ARTEX_LLM_API_KEY", "synthetic-gateway-token")
-	t.Setenv("ARTEX_LLM_CUSTOM_HEADERS", "X-Example-Route: demo")
+	t.Setenv("ROOTKIT_LLM_API_KEY", "synthetic-gateway-token")
+	t.Setenv("ROOTKIT_LLM_CUSTOM_HEADERS", "X-Example-Route: demo")
 	c, ok := FromEnv()
 	if !ok || c.Format != FormatBedrockGateway || c.APIKey != "synthetic-gateway-token" || c.CustomHeaders != "X-Example-Route: demo" {
 		t.Fatal("gateway environment was not resolved")

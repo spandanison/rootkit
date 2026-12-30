@@ -10,12 +10,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/traffic"
-	"github.com/Autumn-27/norma/skill"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/spandanison/rootkit/agent"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/intercept"
+	"github.com/spandanison/rootkit/traffic"
+	"github.com/spandanison/norma/skill"
+	actool "github.com/spandanison/norma/tool"
 )
 
 // mcpUntrustedNote is appended to every MCP tool description: a one-line
@@ -138,7 +138,7 @@ func wireAgentAugment(pg *db.DB, skillDir string, hostTools func(context.Context
 				dial, shared := m, false
 				if browser != nil && isSharedBrowserMCP(m) {
 					if agent.SandboxRequired() && !sharedBrowserAllowedInSandbox(ctx, m) {
-						log.Printf("[sandbox] skipping direct-network shared browser MCP %q (ARTEX_SANDBOX=required requires target_gate=on or explicit browser/egress proxy)", m.Name)
+						log.Printf("[sandbox] skipping direct-network shared browser MCP %q (ROOTKIT_SANDBOX=required requires target_gate=on or explicit browser/egress proxy)", m.Name)
 						continue
 					}
 					var revoke func()
@@ -505,8 +505,8 @@ func wireTools(pg *db.DB, domainReg map[string]actool.CoreTool, trafficEnabled .
 		// web_search), NOT by tools-table binding. Orchestration-only and reporting
 		// agents (auto, mainagent, reporter) have no shell execution tools and never
 		// receive shell_* even if an older DB had interactive_shell=true.
-		// In ARTEX_SANDBOX=required mode, sandbox interactive shell is opt-in via
-		// ARTEX_SANDBOX_INTERACTIVE_SHELL=1 (and excludes planner) so default
+		// In ROOTKIT_SANDBOX=required mode, sandbox interactive shell is opt-in via
+		// ROOTKIT_SANDBOX_INTERACTIVE_SHELL=1 (and excludes planner) so default
 		// sandbox deployments keep the Bash-only interception surface unchanged.
 		if agentKey != "auto" && agentKey != "mainagent" && agentKey != "reporter" && !actool.InteractiveShellDisabled() {
 			if a, err := pg.GetAgentByKey(agentKey); err == nil && a != nil && a.InteractiveShell {
@@ -629,7 +629,7 @@ func jsonStrMap(raw json.RawMessage) map[string]string {
 
 // sharedBrowserAllowedInSandbox requires either the task's target gate to be
 // enabled or an explicit proxy to be configured on the browser/panel before
-// attaching the opt-in panel-hosted shared browser in ARTEX_SANDBOX=required mode.
+// attaching the opt-in panel-hosted shared browser in ROOTKIT_SANDBOX=required mode.
 func sharedBrowserAllowedInSandbox(ctx context.Context, m *db.MCPServer) bool {
 	if scope, ok := intercept.TargetScopeFromContext(ctx); ok && scope.Enabled != nil && scope.Enabled() {
 		return true
@@ -640,7 +640,7 @@ func sharedBrowserAllowedInSandbox(ctx context.Context, m *db.MCPServer) bool {
 			return true
 		}
 	}
-	for _, k := range []string{"HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ARTEX_EGRESS_PROXY"} {
+	for _, k := range []string{"HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ROOTKIT_EGRESS_PROXY"} {
 		if strings.TrimSpace(os.Getenv(k)) != "" {
 			return true
 		}

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/spandanison/rootkit/intercept"
 )
 
 const lookupRecord = `{"dataType":"CVE_RECORD","cveMetadata":{"cveId":"CVE-2025-23296","state":"PUBLISHED"},"containers":{"adp":[{"title":"CISA ADP Vulnrichment"}]}}`
@@ -186,7 +186,7 @@ func TestCVELookupToolFramesUntrustedRecord(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := result.Flatten()
-	if !strings.Contains(text, "field=cve_lookup") || !strings.Contains(text, lookupRecord) || !strings.Contains(text, "[[END_ARTEX_DATA nonce=") {
+	if !strings.Contains(text, "field=cve_lookup") || !strings.Contains(text, lookupRecord) || !strings.Contains(text, "[[END_ROOTKIT_DATA nonce=") {
 		t.Fatalf("CVE data is not fully framed: %q", text)
 	}
 }
@@ -201,18 +201,18 @@ func TestCVELookupToolKeepsEnvelopeWhenRecordIsLarge(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := result.Flatten()
-	if !strings.Contains(text, `"record_included":false`) || !strings.Contains(text, "[[END_ARTEX_DATA nonce=") {
+	if !strings.Contains(text, `"record_included":false`) || !strings.Contains(text, "[[END_ROOTKIT_DATA nonce=") {
 		t.Fatalf("large-result envelope was lost: %q", text)
 	}
 }
 
 func TestCVELookupToolCapsRenderedEnvelopeAfterNeutralization(t *testing.T) {
-	record := `{"cveMetadata":{"cveId":"CVE-2025-23296"},"description":"` + strings.Repeat("ARTEX_DATA ", 1300) + `"}`
+	record := `{"cveMetadata":{"cveId":"CVE-2025-23296"},"description":"` + strings.Repeat("ROOTKIT_DATA ", 1300) + `"}`
 	if len(record) >= cveLookupMaxToolRecordBytes {
 		t.Fatalf("fixture raw record is too large: %d bytes", len(record))
 	}
 	text := cveLookupResult(dataEnvelope{nonce: "fixed"}, "CVE-2025-23296", record).Flatten()
-	if !strings.Contains(text, `"record_included":false`) || !strings.Contains(text, "[[END_ARTEX_DATA nonce=fixed]]") {
+	if !strings.Contains(text, `"record_included":false`) || !strings.Contains(text, "[[END_ROOTKIT_DATA nonce=fixed]]") {
 		t.Fatalf("rendered-result cap lost the complete envelope: %q", text)
 	}
 }

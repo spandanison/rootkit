@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmrec"
+	"github.com/spandanison/rootkit/db"
+	"github.com/spandanison/rootkit/llmrec"
 )
 
 // pgLLMContextSummary returns aggregated context-size telemetry from

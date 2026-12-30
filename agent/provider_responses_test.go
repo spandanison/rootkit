@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Autumn-27/norma/llm"
+	"github.com/spandanison/norma/llm"
 )
 
 func TestOpenAIResponsesExtraBodyOnWire(t *testing.T) {
@@ -114,15 +114,15 @@ func TestOpenAIResponsesDefaultModel(t *testing.T) {
 		t.Fatalf("ConfigFrom explicit model=%q, want gpt-5 kept", c.Model)
 	}
 
-	t.Setenv("ARTEX_LLM_PROVIDER", "openai-responses")
+	t.Setenv("ROOTKIT_LLM_PROVIDER", "openai-responses")
 	t.Setenv("OPENAI_API_KEY", "sk-oai")
-	t.Setenv("ARTEX_LLM_BASE_URL", "")
-	t.Setenv("ARTEX_LLM_MODEL", "")
+	t.Setenv("ROOTKIT_LLM_BASE_URL", "")
+	t.Setenv("ROOTKIT_LLM_MODEL", "")
 	c, ok := FromEnv()
 	if !ok || c.Model != want {
 		t.Fatalf("FromEnv default model=%q ok=%v, want %q", c.Model, ok, want)
 	}
-	t.Setenv("ARTEX_LLM_MODEL", "gpt-5")
+	t.Setenv("ROOTKIT_LLM_MODEL", "gpt-5")
 	if c, ok := FromEnv(); !ok || c.Model != "gpt-5" {
 		t.Fatalf("FromEnv explicit model=%q ok=%v, want gpt-5 kept", c.Model, ok)
 	}
