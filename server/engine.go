@@ -73,8 +73,8 @@ func preview(s string, n int) string {
 // "tried but unfinished" nor a real failure — it is external jitter, so permanently blocking it
 // would waste an intent; this terminal state gets a few extra reruns with backoff, and a pause/kill/cancel arriving mid-retry yields to its branch at once.
 const (
-	modelErrorRetries      = 2               // extra reruns after a model_error finish
-	modelErrorRetryBackoff = 3 * time.Second // backoff before each retry
+	modelErrorRetries      = 4               // extra reruns after a model_error finish
+	modelErrorRetryBackoff = 10 * time.Second // backoff before each retry
 	workControlWaitTimeout = 30 * time.Second
 )
 
