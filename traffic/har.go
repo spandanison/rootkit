@@ -47,7 +47,7 @@ const (
 	DefaultHARMaxExportJSONBytes int64 = 31 << 20
 
 	maxHARImportErrors = 50
-	maxArtexIDLen      = 128
+	maxRootKitIDLen      = 128
 )
 
 // ErrInvalidHAR marks a malformed or unsupported HAR document (mapped to HTTP 400).
@@ -90,7 +90,7 @@ type HAREntry struct {
 	Response        HARResponse `json:"response"`
 	Cache           HARCache    `json:"cache"`
 	Timings         HARTimings  `json:"timings"`
-	ArtexExchangeID string      `json:"_rootkitExchangeId,omitempty"`
+	RootKitExchangeID string      `json:"_rootkitExchangeId,omitempty"`
 }
 
 type HARRequest struct {
@@ -404,7 +404,7 @@ func parseHAREntry(entry HAREntry) (parsedHARExchange, error) {
 
 	canonicalURL := u.String()
 	id := harExchangeID(ts, method, canonicalURL, entry.Response.Status, reqBody, respBody)
-	if preserved := strings.TrimSpace(entry.ArtexExchangeID); validArtexExchangeID(preserved) {
+	if preserved := strings.TrimSpace(entry.RootKitExchangeID); validRootKitExchangeID(preserved) {
 		id = preserved
 	}
 	return parsedHARExchange{
@@ -436,8 +436,8 @@ func harExchangeID(ts int64, method, rawURL string, status int, reqBody, respBod
 	return "har-" + hex.EncodeToString(h.Sum(nil))
 }
 
-func validArtexExchangeID(id string) bool {
-	if id == "" || len(id) > maxArtexIDLen {
+func validRootKitExchangeID(id string) bool {
+	if id == "" || len(id) > maxRootKitIDLen {
 		return false
 	}
 	for i := 0; i < len(id); i++ {
@@ -832,7 +832,7 @@ func (t *Traffic) ExportHAR(f PageQuery, opts HARExportOptions) (HAR, HARExportM
 			Response:        harResp,
 			Cache:           HARCache{},
 			Timings:         HARTimings{Send: -1, Wait: -1, Receive: -1},
-			ArtexExchangeID: r.id,
+			RootKitExchangeID: r.id,
 		}
 
 		entryJSON, err := json.Marshal(entry)

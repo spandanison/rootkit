@@ -305,7 +305,7 @@ func TestAuthInitRequiresSetupToken(t *testing.T) {
 		db.SkipPGUnavailable(t, err)
 	}
 	defer m.Close()
-	defer clearArtexPassword(t, m)()
+	defer clearRootKitPassword(t, m)()
 	clearPassword := func() {
 		if _, err := m.pg.Exec(`DELETE FROM settings WHERE key=$1 OR key=$2`, authPassKey, authPwdVersionKey); err != nil {
 			t.Fatal(err)

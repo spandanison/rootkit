@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-// This file replays the artifact classes that the ArtexPot research (NebuSec,
+// This file replays the artifact classes that the RootKitPot research (NebuSec,
 // November 2026) used to reach code execution inside an autonomous pentest
 // agent: a cloned repository, an archive, a pickle, a .pth file, a package
 // install and a vendored SDK.
@@ -28,8 +28,8 @@ import (
 // Enable with ROOTKIT_SANDBOX_DOCKER_TEST=1 after building the sandbox images:
 //
 //	docker compose --profile build-only build rootkit-worker rootkit-egress-proxy
-//	ROOTKIT_SANDBOX_DOCKER_TEST=1 go test -race ./sandbox -run ArtexPot -v
-func TestArtexPotArtifactClassesStayContained(t *testing.T) {
+//	ROOTKIT_SANDBOX_DOCKER_TEST=1 go test -race ./sandbox -run RootKitPot -v
+func TestRootKitPotArtifactClassesStayContained(t *testing.T) {
 	if os.Getenv("ROOTKIT_SANDBOX_DOCKER_TEST") != "1" {
 		t.Skip("set ROOTKIT_SANDBOX_DOCKER_TEST=1 to run live Docker worker isolation tests")
 	}

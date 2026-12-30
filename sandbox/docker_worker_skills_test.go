@@ -163,7 +163,7 @@ func TestWorkerSkipsRunnerSkillsVolumeSubpath(t *testing.T) {
 	}
 }
 
-func TestWorkerSkipsRunnerSkillsInArtexDirs(t *testing.T) {
+func TestWorkerSkipsRunnerSkillsInRootKitDirs(t *testing.T) {
 	for _, src := range []string{
 		"/opt/rootkit",               // the install dir holds data/ and keys/
 		"/opt/rootkit/data",          // holds every task's workspace

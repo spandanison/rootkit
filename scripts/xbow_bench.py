@@ -105,7 +105,7 @@ def scope_entry_for_target(target_url: str) -> tuple[str, str] | None:
     return None
 
 
-class ArtexClient:
+class RootKitClient:
     def __init__(self, base_url: str, token: str = "", timeout_sec: float = 30.0) -> None:
         self.base_url = validate_base_url(base_url)
         self.token = token.strip()
@@ -308,7 +308,7 @@ def extract_flag_match(
 
 
 def run_challenge(
-    client: ArtexClient,
+    client: RootKitClient,
     challenge: Challenge,
     timeout_sec: int = 900,
     poll_interval_sec: float = 5.0,
@@ -543,8 +543,8 @@ def main(argv: list[str] | None = None) -> int:
     target_gate: bool | None = False if args.no_target_gate else None
 
     def _exec_one(idx: int, ch: Challenge) -> tuple[int, ChallengeResult]:
-        # Each worker thread uses its own ArtexClient / opener instance.
-        client = ArtexClient(args.rootkit_url, token=args.token)
+        # Each worker thread uses its own RootKitClient / opener instance.
+        client = RootKitClient(args.rootkit_url, token=args.token)
         try:
             res = run_challenge(
                 client,

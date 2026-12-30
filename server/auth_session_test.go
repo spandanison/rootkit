@@ -203,7 +203,7 @@ func sessionTestServer(t *testing.T) (*Server, func() string) {
 	t.Cleanup(func() {
 		_, _ = m.pg.Exec(`DELETE FROM settings WHERE key IN ($1, $2, $3)`, s.authHashKey, s.authVersionKey, s.legacyRefusedKey())
 	})
-	t.Cleanup(clearArtexPassword(t, m))
+	t.Cleanup(clearRootKitPassword(t, m))
 	s.setupToken = "setup-ok"
 	w := httptest.NewRecorder()
 	s.authInit(w, httptest.NewRequest("POST", "/api/auth/init", strings.NewReader(`{"password":"correct-horse-1","setup_token":"setup-ok"}`)))
@@ -231,10 +231,10 @@ func sessionTestServer(t *testing.T) (*Server, func() string) {
 	return s, login
 }
 
-// clearArtexPassword removes the RootKit account's password, so a test can run
+// clearRootKitPassword removes the RootKit account's password, so a test can run
 // the first-time setup, and returns a function that puts the previous one
 // back. Tests in this package run one at a time against its own database.
-func clearArtexPassword(t *testing.T, m *Manager) func() {
+func clearRootKitPassword(t *testing.T, m *Manager) func() {
 	t.Helper()
 	var prev *string
 	if err := m.pg.QueryRow(`SELECT password_hash FROM users WHERE lower(username)=lower($1)`, rootkitUsername).Scan(&prev); err != nil {
@@ -770,7 +770,7 @@ func TestInitCreatesSessionAndRevokesOldOnes(t *testing.T) {
 	t.Cleanup(func() {
 		_, _ = m.pg.Exec(`DELETE FROM settings WHERE key=$1 OR key=$2`, s.authHashKey, s.authVersionKey)
 	})
-	t.Cleanup(clearArtexPassword(t, m))
+	t.Cleanup(clearRootKitPassword(t, m))
 	w := httptest.NewRecorder()
 	s.authInit(w, httptest.NewRequest("POST", "/api/auth/init", strings.NewReader(`{"password":"correct-horse-1","setup_token":"setup-ok"}`)))
 	if w.Code != 200 {
@@ -1186,7 +1186,7 @@ func TestSessionRowUserMustMatchSubject(t *testing.T) {
 
 // A token from before session rows is refused when its subject is not RootKit,
 // and while RootKit was disabled or missing at the last password state read.
-func TestLegacyTokenNeedsEnabledArtex(t *testing.T) {
+func TestLegacyTokenNeedsEnabledRootKit(t *testing.T) {
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {
 		db.SkipPGUnavailable(t, err)
@@ -1260,7 +1260,7 @@ func TestUpgradeMovesPasswordFromSetting(t *testing.T) {
 		db.SkipPGUnavailable(t, err)
 	}
 	t.Cleanup(func() { _ = m.Close() })
-	t.Cleanup(clearArtexPassword(t, m))
+	t.Cleanup(clearRootKitPassword(t, m))
 	stamp := time.Now().UnixNano()
 	s := &Server{
 		m:              m,
@@ -1376,7 +1376,7 @@ func TestChangePasswordChangesOwnUser(t *testing.T) {
 
 // A token without a jti is accepted only for RootKit, also while RootKit is
 // enabled.
-func TestLegacyTokenOnlyForArtex(t *testing.T) {
+func TestLegacyTokenOnlyForRootKit(t *testing.T) {
 	s := &Server{jwtKey: []byte("0123456789abcdef0123456789abcdef"), sessions: newMemSessions()}
 	rootkitTok, err := signJWT(s.jwtKey)
 	if err != nil {
@@ -1467,7 +1467,7 @@ func TestEmptyHashCountsAsNoPassword(t *testing.T) {
 		db.SkipPGUnavailable(t, err)
 	}
 	t.Cleanup(func() { _ = m.Close() })
-	t.Cleanup(clearArtexPassword(t, m))
+	t.Cleanup(clearRootKitPassword(t, m))
 	stamp := time.Now().UnixNano()
 	s := &Server{m: m, jwtKey: []byte("0123456789abcdef0123456789abcdef"), loginLimit: newLoginLimiter(time.Now),
 		authHashKey:    fmt.Sprintf("test.password_hash.%d", stamp),
@@ -1500,7 +1500,7 @@ func TestEmptyHashCountsAsNoPassword(t *testing.T) {
 
 // A hash left in the old setting while there is no RootKit row does not make
 // the password state unreadable: other users still sign in.
-func TestLeftoverSettingWithoutArtexKeepsOtherLogins(t *testing.T) {
+func TestLeftoverSettingWithoutRootKitKeepsOtherLogins(t *testing.T) {
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {
 		db.SkipPGUnavailable(t, err)

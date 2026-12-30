@@ -40,7 +40,7 @@ check ping "mention first" '@rootkit-bot how do I rotate the runner token?'
 check ping "mention after a greeting" 'Hi @rootkit-bot, where is the egress proxy configured?'
 check ping "mention last" 'Where is the egress proxy configured? cc @rootkit-bot'
 check ping "two mentions" '@rootkit-bot where is the port set? cc @rootkit-bot'
-check ping "other capitalisation" '@Artex-Bot which file sets the port?'
+check ping "other capitalisation" '@RootKit-Bot which file sets the port?'
 check ping "question on the lines after the mention" $'@rootkit-bot two things:\n1. where is the port set?\n2. and the proxy?'
 check ping "question on the lines before the mention" $'Two things:\n1. where is the port set?\n2. and the proxy?\n\ncc @rootkit-bot'
 check ping "mention in a list item" $'- which file sets the port?\n- @rootkit-bot and the proxy?'
@@ -59,7 +59,7 @@ check ping "mention in the list item after such a code block" $'- ```\n  echo hi
 check ping "mention in the list item after a nested one with such a code block" $'- a\n  - ```\n    echo hi\n  - @rootkit-bot why?'
 check ping "own mention below a quoted bot reply" "$(sed 's/^/> /' <<<"$FOOTER")"$'\n\n@rootkit-bot and on Windows?'
 check ping "own mention above the reply an email client quoted" $'@rootkit-bot and on Windows?\r\n\r\nOn Tue, 8 Dec 2026 at 10:03, the bot wrote:\r\n> Use start.sh.\r\n> Ping me in any comment with @rootkit-bot.\r\n'
-check ping "own capitalised mention above a quoted footer" $'@Artex-Bot and on Windows?\n\n> Ping me in any comment with @rootkit-bot.'
+check ping "own capitalised mention above a quoted footer" $'@RootKit-Bot and on Windows?\n\n> Ping me in any comment with @rootkit-bot.'
 
 # A comment the model's input has room for is sent whole, whatever is in it.
 check ping "long comment that still fits the model's input" "$(printf '%05000d' 0)"$'\n```\nexit status 1\n```\n@rootkit-bot why?'

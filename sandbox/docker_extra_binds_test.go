@@ -145,7 +145,7 @@ func TestBuildExtraBindPolicyIdentityAndRefused(t *testing.T) {
 	}
 }
 
-func TestBuildExtraBindPolicyRefusesSymlinkResolvedArtexDir(t *testing.T) {
+func TestBuildExtraBindPolicyRefusesSymlinkResolvedRootKitDir(t *testing.T) {
 	// When an RootKit dir's host path is itself a symlink, refusedHostRoots must carry
 	// BOTH the lexical form and its EvalSymlinks-resolved target, so a resolved
 	// extra-bind source cannot slip past by reaching the dir through the symlink.
