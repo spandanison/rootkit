@@ -175,6 +175,11 @@ type Server struct {
 	// that turn, never one accepted after a Resume.
 	chatTurn    map[string]uint64
 	chatTurnSeq uint64
+	// chatTargets remembers the targets the operator typed in the latest
+	// message of each chat conversation (conversation id -> targets).
+	// Auto's spawn_task seeds them as the new task's operator-approved scope.
+	chatTargetMu sync.Mutex
+	chatTargets  map[int64][]chatTarget
 	// Includes retest sandbox cleanup before shutdown.
 	conversationWG sync.WaitGroup
 	// pausedSandboxSeen records when the sandbox reaper first observed a paused
@@ -425,6 +430,7 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 		s.chatBridges = newChatBridgeRunner(m.pg)
 		s.chatBridges.handlers = s.chatBridgeHandlers
 		go s.chatBridges.Run(s.ctx)
+		go newChatTaskReporter(s).Run(s.ctx) // chat-dispatched tasks: quota revive + result posted into the chat
 		if m.interceptor != nil {
 			go s.runChatBridgeApprovals(s.ctx) // approval requests pushed with Allow/Block buttons
 		}
@@ -1360,6 +1366,8 @@ func (s *Server) apiRoutes() *apiMux {
 	s.handle(mux, "POST /api/conversations/{id}/messages", perm.Authenticated, s.pgSendConversationMessage)
 	s.handle(mux, "POST /api/conversations/{id}/stop", perm.Authenticated, s.pgStopConversation)
 	s.handle(mux, "GET /api/conversations/{id}/messages/{seq}", perm.Authenticated, s.pgConversationMsgDetail)
+	s.handle(mux, "GET /api/conversations/{id}/tasks", perm.Authenticated, s.pgConversationTasks)
+	s.handle(mux, "GET /api/conversations/{id}/task-activity", perm.Authenticated, s.pgConversationTaskActivity)
 	s.handle(mux, "GET /api/conversations/{id}/target-pins", perm.Authenticated, s.convListTargetPins)
 	s.handle(mux, "POST /api/conversations/{id}/target-pins/{pid}/revoke", perm.Authenticated, s.convRevokeTargetPin)
 

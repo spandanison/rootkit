@@ -355,8 +355,10 @@ func (s *Server) toolSpawnTask() actool.CoreTool {
 			var gate *bool
 			var blockRules []db.TaskInterceptRuleInput
 			var callerID int64
+			var convID int64 // set when Auto dispatches from a chat conversation
 			turbo := true
 			if scope, ok := intercept.TargetScopeFromContext(ctx); ok {
+				convID = scope.ConversationID
 				if scope.Turbo != nil {
 					turbo = scope.Turbo()
 				}
@@ -377,13 +379,17 @@ func (s *Server) toolSpawnTask() actool.CoreTool {
 					}
 				}
 			}
+			timeout := a.TimeoutSeconds
+			if convID > 0 && timeout == 0 {
+				timeout = chatSpawnDefaultTimeoutSeconds
+			}
 			t, err := s.m.CreateTaskWithOptions(a.Description, a.Goal, db.TaskCreateOptions{
 				SourceTaskIDs:        sourceIDs,
 				CompanyIDs:           companyIDs,
 				CompanyScopeByAgent:  true,
 				CompanyScopeCallerID: callerID,
 				LLMProfileIDs:        llmIDs,
-				TimeoutSeconds:       a.TimeoutSeconds,
+				TimeoutSeconds:       timeout,
 				PlanHeartbeatSeconds: a.PlanHeartbeatSeconds,
 				InterceptRules:       blockRules,
 				TargetGate:           gate,
@@ -399,10 +405,18 @@ func (s *Server) toolSpawnTask() actool.CoreTool {
 					_ = s.m.PG().SetParentRef(id, a.ParentRef)
 				}
 			}
+			// Chat dispatch: link the task to the conversation (the result reporter posts
+			// the outcome there) and seed the target the operator typed in the chat as
+			// an operator-approved scope row. The seed uses the operator's message, not
+			// the model's arguments.
+			if convID > 0 {
+				s.linkChatTask(convID, t)
+			}
 			// Shared post-create flow: HTTP task creation (server.go createTask) reuses this same launchTask:
 			// seed + a visibly-in-background goal decomposition (round 0 / LLM steps / per-goal) + engine.Run.
 			// seed_first_intent defaults to false (the standard plan-then-execute flow); simple tasks may enable it to issue one work test directly.
-			s.launchTask(t, a.Description+" "+a.Goal, a.SeedFirstIntent, false)
+			// A chat-dispatched task always starts with a seed intent so work begins at once.
+			s.launchTask(t, a.Description+" "+a.Goal, a.SeedFirstIntent || convID > 0, false)
 			return actool.Text(fmt.Sprintf("task created: %s", t.ID)), nil
 		})
 }
@@ -872,7 +886,7 @@ func (s *Server) reseedMainAgentPrompt() {
 // reseedAutoPrompt refreshes the Auto agent prompt to the hardened orchestration
 // default on existing DBs (once per flag; old versions remain in prompt history).
 func (s *Server) reseedAutoPrompt() {
-	const flag = "auto_prompt_orchestrator_v1"
+	const flag = "auto_prompt_chat_autonomy_v1"
 	if v, _, _ := s.m.pg.GetSetting(flag); v == "true" {
 		return
 	}
@@ -892,7 +906,7 @@ func (s *Server) reseedAutoPrompt() {
 		log.Printf("[prompts] failed to refresh auto prompt to the new default: %v", err)
 		return
 	}
-	log.Printf("[prompts] auto prompt: appended a new default version (explicit dispatch rules, one-time)")
+	log.Printf("[prompts] auto prompt: appended a new default version (chat autonomy dispatch rules, one-time)")
 }
 
 // promptReseedStore is the subset of *db.DB used by the default-prompt

@@ -5,11 +5,11 @@ import packageJson from "../../package.json";
 const currentYear = new Date().getFullYear();
 
 export const APP_CONFIG = {
-  name: "ARTEX",
+  name: "RootKit",
   version: packageJson.version,
-  copyright: `© ${currentYear}, ARTEX.`,
+  copyright: `© ${currentYear}, RootKit.`,
   meta: {
-    title: t("ARTEX — Autonomous Penetration Testing Console"),
-    description: t("Console for the LLM-driven autonomous penetration testing system"),
+    title: t("RootKit — Autonomous Security Console"),
+    description: t("Give a target. RootKit sets up the agents, scopes the target and reports back."),
   },
 };

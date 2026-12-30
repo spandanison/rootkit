@@ -2661,6 +2661,12 @@ func (e *Engine) runIntent(ctx context.Context, t *Task, name string, worker *ag
 		if isTaskLLMChainExhausted(err) {
 			stop = db.StopNoModel
 		}
+	case reason == harness.ReasonModelError:
+		// Retries are exhausted and the run still ended on a model error. Never
+		// count this as done: the intent was barely explored, so settle it as
+		// blocked; the planner is woken below and can re-dispatch it.
+		state, stop = "blocked", "the model or API call failed (retries exhausted)"
+		log.Printf("[worker %s] intent %d ended on a model error (blocked), wrote back %s", name, intent.ID, wrote)
 	case reason == harness.ReasonMaxTurns:
 		state, stop = "exhausted", "the turn limit of the run was reached"
 		log.Printf("[worker %s] intent %d hit the turn cap (exhausted), wrote back %s", name, intent.ID, wrote)

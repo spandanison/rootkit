@@ -433,6 +433,9 @@ func (s *Server) pgSendConversationMessage(w http.ResponseWriter, r *http.Reques
 		writeErr(w, 400, "Message cannot be empty")
 		return
 	}
+	// Remember the target the operator typed here: Auto's spawn_task seeds it as
+	// the new task's scope (the authorization comes from the operator's message).
+	s.rememberChatTarget(c.ID, msg)
 	agentMessage, ok := s.prepareChatMentionMessage(w, msg)
 	if !ok {
 		return

@@ -851,6 +851,20 @@ export interface Conversation {
   updated_at: string;
 }
 
+// A task Auto dispatched from a chat conversation (GET /api/conversations/{id}/tasks).
+export interface ConversationTaskSummary {
+  id: string;
+  name: string;
+  goal: string;
+  status: string;
+  running: boolean;
+  created_at: number; // unix seconds
+  first_run_at?: number; // unix seconds; set when the task first started
+  deadline_at?: number; // unix seconds; 0/omitted = no time limit
+  completed_at?: number; // unix seconds; set when a terminal state was reached
+  timeout_seconds?: number; // 0/omitted = no time limit
+}
+
 // ---- Backend logs (/logs page) ----
 export interface LogLine {
   seq: number;

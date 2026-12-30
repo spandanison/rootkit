@@ -23,7 +23,9 @@ import {
 import { toast } from "sonner";
 
 import { ApprovalExecutionFocus, useApprovalFocus, useApprovalHistory } from "@/components/approval-execution-focus";
+import { ChatAgentActivity } from "@/components/chat-agent-activity";
 import { MentionTextarea } from "@/components/mention-textarea";
+import { RootKitMark } from "@/components/rootkit-logo";
 import { ScrollToBottomButton, useStickyBottomScroll } from "@/components/scroll-to-bottom-button";
 import { SideQuestionButton, SideQuestionWorkspace } from "@/components/side-question-workspace";
 import { TodoPopover } from "@/components/todo-popover";
@@ -481,15 +483,17 @@ function DraftChat({
 
   return (
     <>
-      {/* empty / landing state fills the panel */}
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-4 text-center">
-        <div className="bg-primary/10 flex size-12 items-center justify-center rounded-full">
-          <Bot className="text-primary size-6" />
+      {/* landing state: one line of purpose, then the composer */}
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-4 text-center">
+        <RootKitMark className="text-primary size-10" />
+        <div className="space-y-1.5">
+          <h2 className="text-2xl font-semibold tracking-tight">{t("What should we test?")}</h2>
+          <p className="text-muted-foreground mx-auto max-w-md text-sm leading-relaxed">
+            {t(
+              "Name a target or paste a URL. RootKit sets up the agents, scopes the target and reports back in this chat.",
+            )}
+          </p>
         </div>
-        <div className="text-sm font-medium">
-          {t('Start a conversation with "{name}"', { name: agent?.name ?? t("Agent") })}
-        </div>
-        {agent?.description && <p className="text-muted-foreground max-w-md text-xs">{agent.description}</p>}
       </div>
 
       <Composer
@@ -497,16 +501,9 @@ function DraftChat({
         onChange={(value) => dispatch({ type: "inputChanged", input: value })}
         onSend={send}
         disabled={sending || uploading || !agentKey}
-        placeholder={t("Type a message, @ to reference records, Enter to send")}
-        leftSlot={agentPicker}
+        placeholder={t("Paste a URL or type a goal, Enter to send")}
         onPickFiles={pickFiles}
         uploading={uploading}
-      />
-      <LLMProfileRow
-        profiles={profiles}
-        selected={llmProfileId}
-        onChange={(id) => dispatch({ type: "llmProfileChanged", llmProfileId: id })}
-        disabled={sending || uploading}
       />
     </>
   );
@@ -814,21 +811,11 @@ function ChatView({
 
   return (
     <SideQuestionWorkspace side={side} label={agent?.name ?? conv.agent_key} composerLayout="inline">
-      {/* header: which agent + live + token meta */}
-      <div className="flex min-w-0 flex-wrap items-center gap-2 border-b px-4 py-2.5">
-        <Bot className="text-muted-foreground size-4 shrink-0" />
-        <span className="min-w-0 max-w-48 truncate text-sm font-medium">{agent?.name ?? conv.agent_key}</span>
-        <span className="text-muted-foreground hidden shrink-0 font-mono text-xs sm:inline">{conv.agent_key}</span>
-        {agent && !agent.builtin && (
-          <Badge variant="outline" className="shrink-0 px-1.5 py-0 text-[10px]">
-            {t("Custom")}
-          </Badge>
-        )}
-        {agent?.description && (
-          <span className="text-muted-foreground min-w-0 truncate text-xs">{agent.description}</span>
-        )}
+      {/* header: RootKit run status */}
+      <div className="flex min-w-0 items-center gap-2 border-b px-4 py-2.5">
+        <RootKitMark className="text-primary size-5 shrink-0" />
+        <span className="min-w-0 truncate text-sm font-medium">{agent?.name ?? conv.agent_key}</span>
         {running && <LiveBadge />}
-        <SideQuestionButton side={side} />
         <label
           htmlFor={`conv-turbo-${conv.id}`}
           title={t("Turbo mode (accept approvals automatically)")}
@@ -850,22 +837,9 @@ function ChatView({
             className="scale-75"
           />
         </label>
-        <div className="text-muted-foreground ms-auto flex min-w-0 max-w-full items-center justify-end gap-x-3 gap-y-1 text-xs max-sm:w-full max-sm:flex-wrap">
-          {tokenTotal.turns > 0 && (
-            <span title={t("Agent loop turns (model calls)")} className="tabular-nums">
-              {t("{count} turns", { count: tokenTotal.turns })}
-            </span>
-          )}
-          {tokenTotal.any && (
-            <span title={t("input / cache(read) / output tokens")} className="min-w-0 truncate tabular-nums">
-              {t("input {input} · cache {cache} · output {output}", {
-                input: formatTokens(tokenTotal.i),
-                cache: formatTokens(tokenTotal.cr),
-                output: formatTokens(tokenTotal.o),
-              })}
-            </span>
-          )}
-        </div>
+        <span className="text-muted-foreground ms-auto hidden truncate text-xs sm:inline">
+          {t("Autonomous run. Results post back in this chat.")}
+        </span>
       </div>
 
       <ApprovalExecutionFocus focus={approvalFocus} history={focusHistory} />
@@ -876,7 +850,7 @@ function ChatView({
           <div className="min-w-0 max-w-full px-4 py-3" ref={contentRef}>
             {messages.length === 0 && !running ? (
               <div className="text-muted-foreground py-10 text-center text-sm">
-                {t('Start a conversation with "{name}"', { name: agent?.name ?? conv.agent_key })}
+                {t("Send a target or a goal to start.")}
               </div>
             ) : (
               <>
@@ -917,13 +891,6 @@ function ChatView({
         onPickFiles={pickFiles}
         onRemoveAttachment={(path) => dispatch({ type: "attachmentRemoved", path })}
         uploading={uploading}
-      />
-      <LLMProfileRow
-        profiles={profiles}
-        selected={currentProfileId}
-        onChange={changeProfile}
-        disabled={running || sending}
-        rightSlot={<TodoPopover seq={latestTodoSeq} fetchDetail={fetchDetail} />}
       />
     </SideQuestionWorkspace>
   );
@@ -1433,21 +1400,21 @@ export default function ChatPage() {
   return (
     <div
       data-content-padding="false"
-      className="flex h-[calc(100svh-3rem)] min-w-0 flex-col overflow-hidden p-3 sm:p-4 md:h-[calc(100svh-4rem)] md:p-6"
+      className="flex h-full min-w-0 flex-col overflow-hidden p-3 sm:p-4 md:p-6"
     >
-      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-[minmax(10rem,15rem)_minmax(0,1fr)] gap-3 md:grid-cols-[18rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] md:gap-4">
+      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-[minmax(10rem,15rem)_minmax(0,1fr)] gap-3 md:grid-cols-[18rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] md:gap-4 xl:grid-cols-[18rem_minmax(0,1fr)_auto]">
         {/* left: conversation list */}
-        <div className="bg-card flex flex-col overflow-hidden rounded-lg border">
+        <div className="bg-card flex flex-col overflow-hidden rounded-xl border">
           <div className="flex flex-col gap-2 border-b p-2">
-            <Button size="sm" className="w-full" onClick={() => selectConversation(null)}>
-              <PlusIcon /> {t("New conversation")}
+            <Button size="sm" className="h-9 w-full justify-start gap-2" onClick={() => selectConversation(null)}>
+              <PlusIcon className="size-4" /> {t("New chat")}
             </Button>
             <Select
               value={agentFilter === null ? "all" : `agent:${agentFilter}`}
               onValueChange={(value) => changeAgentFilter(value === "all" ? null : value.slice(6))}
               disabled={bulkDeleting}
             >
-              <SelectTrigger size="sm" className="w-full min-w-0" aria-label={t("Filter conversations by agent")}>
+              <SelectTrigger size="sm" className="hidden" aria-label={t("Filter conversations by agent")}>
                 <Bot />
                 <SelectValue placeholder={t("All agents")} />
               </SelectTrigger>
@@ -1464,7 +1431,7 @@ export default function ChatPage() {
             </Select>
             {convs.length > 0 &&
               (selectionMode ? (
-                <div className="flex items-center gap-2 px-1">
+                <div className="hidden items-center gap-2 px-1">
                   <Checkbox
                     checked={conversationHeaderChecked}
                     onCheckedChange={(checked) => toggleAllConversations(checked === true)}
@@ -1492,7 +1459,7 @@ export default function ChatPage() {
                   </Button>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 px-1">
+                <div className="hidden items-center gap-2 px-1">
                   <span className="text-muted-foreground min-w-0 flex-1 text-xs tabular-nums">
                     {conversationCountLabel}
                   </span>
@@ -1591,7 +1558,7 @@ export default function ChatPage() {
         </div>
 
         {/* right: chat view */}
-        <div className="bg-card flex min-w-0 flex-col overflow-hidden rounded-lg border">
+        <div className="bg-card flex min-w-0 flex-col overflow-hidden rounded-xl border">
           {selected ? (
             <ChatView
               key={selected.id}
@@ -1613,7 +1580,7 @@ export default function ChatPage() {
             <DraftChat
               agents={chatAgents}
               profiles={profiles}
-              defaultAgentKey={agentFilter}
+              defaultAgentKey={agentFilter ?? "auto"}
               onStarted={(c, pending, select = true) => {
                 // Insert the new conversation immediately so `selected` resolves to
                 // it on this render (switching to ChatView right away, before the
@@ -1625,6 +1592,9 @@ export default function ChatPage() {
             />
           )}
         </div>
+
+        {/* far right: live process of every agent working on tasks from this chat */}
+        {selected ? <ChatAgentActivity key={`activity-${selected.id}`} conversationId={selected.id} /> : null}
       </div>
       <AlertDialog open={bulkDeleteOpen} onOpenChange={(open) => dispatch({ type: "bulkDeleteOpenChanged", open })}>
         <AlertDialogContent>

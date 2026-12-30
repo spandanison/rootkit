@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"net/url"
+	"strings"
+	"time"
 
 	"github.com/Autumn-27/artex/egress"
 	"github.com/Autumn-27/artex/intercept"
@@ -86,9 +88,55 @@ func (f governedFetch) Call(ctx context.Context, input json.RawMessage, tc *acto
 	if err != nil || u.Host == "" {
 		return f.CoreTool.Call(ctx, input, tc) // the tool reports the bad URL
 	}
-	return egress.Do(egressGovernor(), ctx, u, func() (actool.Result, error) {
-		return f.CoreTool.Call(ctx, input, tc)
-	})
+	for attempt := 0; ; attempt++ {
+		res, callErr := egress.Do(egressGovernor(), ctx, u, func() (actool.Result, error) {
+			return f.CoreTool.Call(ctx, input, tc)
+		})
+		if attempt >= len(webFetchRetryDelays) || ctx.Err() != nil || !transientFetchFailure(res, callErr) {
+			return res, callErr
+		}
+		select {
+		case <-ctx.Done():
+			return res, callErr
+		case <-time.After(webFetchRetryDelays[attempt]):
+		}
+	}
+}
+
+// webFetchRetryDelays are the waits before replaying a WebFetch call that
+// failed with a transient upstream error (Bad Gateway, gateway timeout,
+// connection reset, timeout). A flaky target often answers the next attempt;
+// WebFetch is a read-only GET, so replaying it is safe. Scope denials and tool
+// rejections are never retried.
+var webFetchRetryDelays = []time.Duration{time.Second, 3 * time.Second}
+
+// transientFetchFailure reports whether a WebFetch result is a transient
+// upstream failure worth replaying.
+func transientFetchFailure(res actool.Result, err error) bool {
+	if err == nil && !res.IsError {
+		return false
+	}
+	text := ""
+	if err != nil {
+		text = err.Error()
+	}
+	if res.IsError {
+		text += " " + res.Flatten()
+	}
+	text = strings.ToLower(text)
+	for _, deny := range []string{"not in task scope", "egress denied", "approval", "not allowed", "blocked"} {
+		if strings.Contains(text, deny) {
+			return false
+		}
+	}
+	for _, s := range []string{"bad gateway", "gateway timeout", "service unavailable", "temporarily unavailable",
+		"connection reset", "connection refused", "i/o timeout", "broken pipe", "unexpected eof",
+		"tls handshake timeout", "timeout awaiting response headers"} {
+		if strings.Contains(text, s) {
+			return true
+		}
+	}
+	return false
 }
 
 // NewWebFetchTool builds a WebFetch tool configured for ctx (including

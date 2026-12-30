@@ -39,6 +39,7 @@ import type {
   CompanyScopeMutation,
   CompanyScopeRule,
   Conversation,
+  ConversationTaskSummary,
   ConvTokenSummary,
   CoverageAssetRefs,
   CoverageFrontierReport,
@@ -1563,6 +1564,26 @@ export const api = {
   },
   conversationMsgDetail: (id: number, seq: number) =>
     get<{ detail: string }>(`/conversations/${id}/messages/${seq}`).then((r) => r.detail ?? ""),
+  // Tasks Auto dispatched from this conversation (newest first) — powers the live
+  // agent-process sidebar.
+  conversationTasks: (id: number) =>
+    get<{ items: ConversationTaskSummary[] }>(`/conversations/${id}/tasks`).then((r) => arr(r.items)),
+  // One page of a linked task's agent activity: no since → latest page, since>0 →
+  // live tail after that step id.
+  conversationTaskActivity: (id: number, taskId: string, opts?: { since?: number; limit?: number }) => {
+    const q = new URLSearchParams({ task: taskId });
+    if (opts?.since) q.set("since", String(opts.since));
+    if (opts?.limit) q.set("limit", String(opts.limit));
+    return get<{ items: Activity[]; cursor: number; has_more: boolean; status: string; running: boolean }>(
+      `/conversations/${id}/task-activity?${q.toString()}`,
+    ).then((r) => ({
+      items: arr(r.items),
+      cursor: r.cursor ?? 0,
+      hasMore: !!r.has_more,
+      status: r.status ?? "",
+      running: !!r.running,
+    }));
+  },
   sendConversationMessage: (id: number, message: string, attachments?: ChatAttachment[]) =>
     post<{ status: string }>(`/conversations/${id}/messages`, { message, attachments }),
   stopConversation: (id: number) => post<{ status: string }>(`/conversations/${id}/stop`, {}),

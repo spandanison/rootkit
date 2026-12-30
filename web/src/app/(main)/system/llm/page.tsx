@@ -49,7 +49,7 @@ import { CachePolicyPreview } from "./_components/cache-policy-preview";
 import { ModelCatalog, ProfileWindowHint } from "./_components/model-catalog";
 import { ProfileRetryFields, RetryPolicyPanel, ZERO_OVERRIDE } from "./_components/retry";
 import { initialLLMPageState, llmPageReducer } from "./_state/llm-page.reducer";
-import { catalogNeedsBaseUrl, profileWindow, suggestedBaseUrlFor } from "./_state/model-catalog";
+import { catalogNeedsBaseUrl, catalogPreset, profileWindow, suggestedBaseUrlFor } from "./_state/model-catalog";
 import {
   createProfileSheetState,
   type ProfileForm,
@@ -475,7 +475,8 @@ function ProfileSheet({
 
   function extraBodyForRequest(): string | null {
     if (format !== "openai-responses") return "{}";
-    const value = extraBody.trim() || "{}";
+    const preset = catalogPreset(model);
+    const value = (extraBody.trim() || preset?.suggestedExtraBody || "{}").trim() || "{}";
     try {
       const parsed = JSON.parse(value);
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("object required");

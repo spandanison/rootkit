@@ -12,6 +12,8 @@ export type ModelPreset = {
   deprecated?: boolean;
   /** Optional official OpenAI-compatible base URL shown as a one-click suggestion; never auto-filled. */
   suggestedBaseUrl?: string;
+  /** Extra arguments (JSON) applied when this preset is picked; never auto-filled. */
+  suggestedExtraBody?: string;
 };
 
 // Versioned choices, not a list of endpoints. Provider aliases (e.g. deepseek-flash)
@@ -19,7 +21,13 @@ export type ModelPreset = {
 export const MODEL_CATALOG: readonly ModelPreset[] = [
   { name: "Claude Opus 5.5", id: "claude-opus-5-5", format: "anthropic", contextK: 1000, maxOutput: 128000 },
   { name: "Claude Sonnet 5.5", id: "claude-sonnet-5-5", format: "anthropic", contextK: 1000, maxOutput: 128000 },
-  { name: "GPT-6.3 Astra", id: "gpt-6.3-astra", format: "openai-responses", contextK: 1000, maxOutput: 128000 },
+  {
+    name: "GPT-6.3 Astra",
+    id: "gpt-6.3-astra",
+    format: "openai-responses",
+    contextK: 1000,
+    maxOutput: 128000,
+  },
   { name: "GPT-5.5", id: "gpt-5.5-2026-04-23", format: "openai-responses", contextK: 1000, maxOutput: 128000 },
   {
     name: "GPT-5.3 Codex",
@@ -106,6 +114,11 @@ export const MODEL_CATALOG: readonly ModelPreset[] = [
     suggestedBaseUrl: "https://api.minimax.io/v1",
   },
 ];
+
+export function catalogPreset(model: string) {
+  const id = model.trim();
+  return MODEL_CATALOG.find((p) => p.id === id);
+}
 
 export function contextLabel(k: number) {
   return k === 1000 ? "1M" : `${k}K`;
